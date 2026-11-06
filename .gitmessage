@@ -1,0 +1,20 @@
+# Título (máx. 50 caracteres): <tipo>: <asunto>
+# Ejemplo: fix: corrige error al iniciar sesión
+
+# Cuerpo: explica qué se hizo y por qué (no cómo).
+# Máx. 72 caracteres por línea. Deja una línea en blanco entre párrafos.
+
+# - Usa viñetas para listar cambios
+# - Prefiere "-" o "*", seguidos de un espacio
+
+# Referencia (opcional)
+# Closes #123
+
+# Notas (opcional)
+# - Ejecutar `rake db:migrate`
+
+# Coautoría (opcional)
+# Coautor: Nombre Apellido <correo@ejemplo.com>
+
+# Tipos comunes:
+# feat, fix, refactor, style, docs, test, chore, perf, ci, build, revert, wip

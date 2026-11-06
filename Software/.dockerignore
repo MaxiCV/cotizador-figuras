@@ -1,0 +1,8 @@
+node_modules
+dist
+coverage
+.vite
+.docker-local
+*.tsbuildinfo
+*.log
+.env*

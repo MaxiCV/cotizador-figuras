@@ -1,0 +1,94 @@
+# Arquitectura y modelo
+
+## Estado actual y arquitectura objetivo
+
+La versión actual es una SPA React/TypeScript servida por Vite en desarrollo y Nginx en Docker. Los módulos `domain`, `state`, `data`, `pages` y `components` separan reglas de negocio, estado persistido, ejemplos, pantallas y elementos compartidos. Las funciones de publicación y cotización se utilizan tanto en las pantallas como en las pruebas.
+
+La evolución prevista es un backend modular NestJS, una base PostgreSQL con SQL y un recolector independiente en Node.js/TypeScript. Se conserva una API única para evitar complejidad de microservicios en un equipo de cuatro personas. Separar el recolector permite que una fuente lenta no bloquee las consultas públicas.
+
+## Contexto
+
+```mermaid
+flowchart LR
+    Cliente[Persona que busca coleccionables] -->|Busca y cotiza| Plataforma[Comparador de figuras]
+    Operador[Operador de la plataforma] -->|Gestiona y revisa| Plataforma
+    Fuentes[Tiendas especializadas y multitiendas] -. Datos publicados: integración futura .-> Plataforma
+    Plataforma -->|Enlace a la tienda| Fuentes
+```
+
+## Contenedores previstos
+
+```mermaid
+flowchart LR
+    Navegador[Navegador] --> Frontend[Frontend: React y Nginx]
+    Frontend -. REST: etapa siguiente .-> API[API: NestJS]
+    API -. SQL .-> DB[(PostgreSQL)]
+    Worker[Recolector: Node.js y TypeScript] -. Ingesta interna autenticada .-> API
+    Tiendas[Fuentes externas] -. Consultas limitadas .-> Worker
+```
+
+Solo `frontend` se declara como servicio ejecutable en el Compose actual. En la siguiente etapa se incorporarán `api`, `collector` y `db`, red privada, volumen PostgreSQL y comprobaciones de salud. La base no expondrá su puerto fuera de la red de Compose. El frontend publicará la API bajo el mismo origen mediante proxy de Nginx.
+
+El inicio de API dependerá de `db` saludable y el recolector de API saludable. `depends_on` por sí solo no garantiza que una base esté lista; se utilizará `condition: service_healthy`. [Docker Compose](https://docs.docker.com/compose/how-tos/startup-order/).
+
+## Modelo conceptual
+
+```mermaid
+erDiagram
+    TIENDA ||--o{ SUCURSAL : tiene
+    TIENDA ||--o{ OFERTA : publica
+    SUCURSAL o|--o{ OFERTA : ambito_fisico
+    PRODUCTO ||--o{ OFERTA : variante_asociada
+    OFERTA ||--o{ OBSERVACION_PRECIO : conserva
+    TIENDA ||--o{ EJECUCION_RECOLECCION : registra
+```
+
+| Entidad | Campos principales y reglas |
+| --- | --- |
+| Producto | Identificador, nombre, línea, tipo, marca, franquicia, modelo, escala y edición. Cada variante tiene un identificador distinto. |
+| Tienda | Identificador, nombre, tipo especializada/multitienda, sitio web, descripción y venta online. |
+| Sucursal | Identificador, tienda, nombre, dirección, comuna, región y horario. Su tienda no cambia al editar. |
+| Oferta | Identificador, producto asociado, tienda, sucursal opcional, título original, precio entero CLP, URL, fecha, disponibilidad, estado de asociación, vendedor y envío informativo. |
+| Observación de precio | Oferta, fecha y precio positivo. No se elimina al ocultar una oferta. |
+| Ejecución de recolección | Tienda, inicio, término, estado, ofertas leídas, errores y mensaje para el operador. |
+| Ítem de cotización | Oferta y cantidad. Se guarda en el navegador; no es una orden ni una reserva. |
+
+`branchId = null` identifica una oferta online. Una oferta física debe apuntar a una sucursal de su misma tienda. En SQL, usar claves foráneas y una relación compuesta sucursal/tienda para garantizar esa pertenencia. Los precios se almacenarán como enteros positivos; `null` en la oferta representa ausencia de datos actuales y no un precio cero. Fechas en `timestamptz`, presentación en `America/Santiago`.
+
+Las ofertas marketplace deben diferenciar vendedor y publicación de origen; dos vendedores no comparten automáticamente precio, stock o historial. En la integración real, la clave de origen incluirá fuente, identificador de publicación, vendedor y ámbito. La eliminación futura de tiendas/sucursales será lógica para preservar relaciones históricas. En el prototipo sus ofertas quedan conservadas pero no publicables.
+
+## API prevista, aún no implementada
+
+| Operación | Contrato mínimo |
+| --- | --- |
+| `GET /api/v1/products` | Búsqueda, tipo, marca, franquicia, tienda, límites de precio y orden; solo productos con ofertas publicables. |
+| `GET /api/v1/products/:id` | Características de una variante. |
+| `GET /api/v1/products/:id/offers` | Ofertas publicables por precio, con vendedor, ámbito y fecha de observación. |
+| `GET /api/v1/offers/:id/history` | Observaciones ordenadas de una oferta; acceso administrativo para ofertas ocultas. |
+| `GET /api/v1/stores` y `GET /api/v1/stores/:id/branches` | Directorio y sucursales, sin inferir inventario. |
+| `/api/v1/admin/stores` y `/api/v1/admin/branches` | Alta, edición y baja lógica; acceso exclusivo del operador. |
+| `/api/v1/admin/matches` y `/api/v1/admin/collection-runs` | Revisión de asociaciones y seguimiento de ejecuciones. |
+| `POST /api/v1/internal/observations` | Ingesta idempotente del recolector; validación y persistencia transaccional. |
+
+El control de permisos se realizará en el backend con guards, nunca mediante el indicador local `operator`. Autenticación y manejo de sesiones serán parte de la etapa de backend. [Autorización en NestJS](https://docs.nestjs.com/security/authorization).
+
+## Flujo previsto de recolección y publicación
+
+```mermaid
+flowchart TD
+    Inicio[Ejecutar adaptador de una fuente] --> Resultado{Resultado de consulta}
+    Resultado -->|Error técnico| Error[Registrar error interno y conservar último dato válido]
+    Resultado -->|Respuesta válida sin producto| Ocultar[Ocultar oferta y preservar historial]
+    Resultado -->|Producto encontrado| Asociar{Variante inequívoca}
+    Asociar -->|No| Revisar[Enviar a revisión y no publicar]
+    Asociar -->|Sí| Stock{Agotado informado}
+    Stock -->|Sí| Ocultar
+    Stock -->|No o stock no informado| Publicar[Guardar precio y publicar]
+    Ocultar --> Catalogo[Ocultar producto si no tiene ofertas publicables]
+```
+
+Un error de transporte no demuestra que el producto haya desaparecido. Se conserva la última observación válida con su fecha y se registra el error para el operador. Si una consulta válida confirma que no hay datos de producto, o informa agotado, se oculta la oferta. No se generan observaciones nuevas a partir de errores.
+
+Frecuencia inicial propuesta: una ejecución por fuente cada 24 horas, configurable; sin ejecuciones simultáneas de la misma fuente. Antes de implementar cada adaptador se evaluarán acceso, condiciones publicadas, estructura, identificación de variantes y cobertura por sucursal. Habrá límites de concurrencia, tiempo de espera, reintentos acotados y suspensión de una fuente que rechace el acceso. No se eluden controles de acceso.
+
+Mirax, WePlay, Falabella y Paris son candidatas, no integraciones aprobadas o terminadas. La revisión exploratoria de Paris devolvió HTTP 403; esto queda como riesgo pendiente, no como una autorización para sortear el bloqueo. Las condiciones de envío se guardarán como texto informativo y no alterarán el total.

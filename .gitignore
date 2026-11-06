@@ -1,0 +1,14 @@
+﻿# Material de entregas y del curso (informe, guion, uso de IA, plan, pauta): fuera del repositorio
+Entregas/
+
+# Dependencias y resultados reproducibles
+Software/node_modules/
+Software/dist/
+Software/coverage/
+Software/*.tsbuildinfo
+Software/.vite/
+Software/.docker-local/
+*.log
+.env
+.env.*
+!.env.example

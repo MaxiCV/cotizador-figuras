@@ -1,0 +1,76 @@
+# Cotizador de figuras y juguetes de Chile
+
+Prototipo local para comparar variantes equivalentes y crear una lista de cotización. El catálogo contiene 15 productos (LEGO, Gundam, anime, Funko y Transformers), cuatro tiendas y ocho sucursales ilustrativas. Se publican 14 productos inicialmente: Megatron no tiene ofertas publicables.
+
+Los nombres Mirax, WePlay, Falabella y Paris son reales. Los precios, disponibilidad, vendedores, condiciones de envío, direcciones y observaciones históricas son ficticios. El aviso se mantiene en todas las pantallas. No se utilizan logotipos de las tiendas.
+
+## Ejecutar
+
+Requisitos: Node.js 24 y npm. Desde la raíz del proyecto:
+
+```powershell
+cd Software
+npm ci
+npm run dev
+```
+
+Vite informa la URL disponible; el puerto predeterminado es 5173. Si está ocupado:
+
+```powershell
+npm run dev -- --host 127.0.0.1 --port 5180 --strictPort
+```
+
+Pruebas y compilación:
+
+```powershell
+npm test
+npm run build
+```
+
+La compilación se genera en `Software/dist`. Dependencias, artefactos, cachés y variables de entorno locales están excluidos de Git.
+
+## Ejecutar en Docker
+
+Con Docker Desktop y su motor Linux iniciados, desde `Software`:
+
+```powershell
+docker compose up --build -d
+docker compose ps
+```
+
+Abrir [el prototipo local](http://127.0.0.1:8080). La comprobación de salud está en `/health`. Nginx permite recargar directamente rutas como `/cotizacion` o `/producto/gundam-rg-rx-78-2-v2`.
+
+El puerto se puede cambiar con la variable `FRONTEND_PORT`. Para detener el servicio:
+
+```powershell
+docker compose down
+```
+
+La versión Docker usa el almacenamiento del navegador, no un volumen de datos. Cambiar de puerto cambia el origen web y, por tanto, la lista local guardada.
+
+## Funciones implementadas
+
+- Catálogo con búsqueda sin distinguir mayúsculas/tildes y filtros por tipo, marca, franquicia, tienda y precio mínimo publicado. Filtros conservados en la URL.
+- Ficha por variante, comparación de ofertas, vendedor marketplace, ámbito online/físico, envío informativo e historial con tabla accesible.
+- Cotización con cantidades de 1 a 99, subtotales por tienda y total referencial sin despacho. Las ofertas retiradas dejan de sumar.
+- Tiendas y sucursales, con direcciones explícitamente ilustrativas.
+- Administración demostrativa: crear, editar y eliminar tiendas/sucursales, revisar asociaciones, consultar errores y ver historiales de ofertas ocultas.
+- Persistencia en `localStorage`, recuperación de datos dañados y restablecimiento del ejemplo.
+
+## Límites de esta versión
+
+No hay API, PostgreSQL, autenticación real ni recolección automática ejecutándose. La administración se habilita con «Entrar a la demostración» y no representa una barrera de seguridad. Las URLs de ofertas llevan a la portada de cada tienda y no a una oferta comercial real. No hay pagos, reservas ni cálculo de despacho.
+
+## Organización y colaboración
+
+- `Documentacion`: documentación técnica del proyecto.
+- `Software`: código, datos de ejemplo, pruebas y contenedores.
+- `Entregas`: material académico local, excluido de Git.
+- `.github/workflows/checks.yml`: pruebas, compilación, validación de Compose y construcción de imagen en cada pull request y actualización de `main`.
+
+Se adopta GitHub Flow: ramas breves `feat/...`, `fix/...` o `docs/...`, pull request y revisión de otro integrante antes de integrar a `main`. Los títulos de commit siguen la plantilla existente: `<tipo>: <asunto>`, máximo 50 caracteres; el cuerpo explica qué cambió y por qué. La protección de `main` y las revisiones requeridas deben configurarse en el remoto cuando comience la colaboración.
+
+## Referencias internas
+
+- [Arquitectura y modelo previsto](Arquitectura.md).
+- [Reglas, diseño y validación](Diseno-y-validacion.md).
