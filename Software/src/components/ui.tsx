@@ -2,11 +2,11 @@ import type { CSSProperties, ReactNode } from 'react';
 import type { Availability, ProductLine, StoreKind } from '../types';
 
 const LINE_COLORS: Record<ProductLine, string> = {
-  LEGO: '#c1121f',
-  Gundam: '#1d4e89',
-  Anime: '#6a2c91',
-  Funko: '#c45500',
-  Transformers: '#1f7a6d',
+  LEGO: 'var(--line-lego)',
+  Gundam: 'var(--line-gundam)',
+  Anime: 'var(--line-anime)',
+  Funko: 'var(--line-funko)',
+  Transformers: 'var(--line-transformers)',
 };
 
 /** Imagen de reemplazo: el prototipo no usa fotos ni logotipos de terceros. */
