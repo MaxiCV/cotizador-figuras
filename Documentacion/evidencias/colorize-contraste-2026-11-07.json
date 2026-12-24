@@ -1,0 +1,498 @@
+{
+  "date": "2026-11-07",
+  "method": "Análisis estático de tokens CSS opacos y luminancia relativa sRGB; no son estilos computados de una página renderizada.",
+  "pairs": [
+    {
+      "role": "Texto principal",
+      "foregroundToken": "--ink",
+      "backgroundToken": "--canvas",
+      "foreground": "#203c3a",
+      "background": "#f6f5f0",
+      "ratio": 10.87583121071168,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Texto secundario en tarjeta",
+      "foregroundToken": "--muted",
+      "backgroundToken": "--paper",
+      "foreground": "#52655f",
+      "background": "#fff",
+      "ratio": 6.202952646222093,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Texto secundario en página",
+      "foregroundToken": "--muted",
+      "backgroundToken": "--canvas",
+      "foreground": "#52655f",
+      "background": "#f6f5f0",
+      "ratio": 5.6824313693049575,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Pie",
+      "foregroundToken": "--muted",
+      "backgroundToken": "--surface-footer",
+      "foreground": "#52655f",
+      "background": "#ecefe7",
+      "ratio": 5.336630123567532,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Cabeceras de tabla",
+      "foregroundToken": "--muted",
+      "backgroundToken": "--surface-subtle",
+      "foreground": "#52655f",
+      "background": "#f1f5ef",
+      "ratio": 5.626230631843659,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Placeholder",
+      "foregroundToken": "--muted",
+      "backgroundToken": "--paper",
+      "foreground": "#52655f",
+      "background": "#fff",
+      "ratio": 6.202952646222093,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Acción primaria",
+      "foregroundToken": "--on-accent",
+      "backgroundToken": "--accent",
+      "foreground": "#fff",
+      "background": "#24675c",
+      "ratio": 6.625328615337689,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Acción primaria hover",
+      "foregroundToken": "--on-accent",
+      "backgroundToken": "--accent-hover",
+      "foreground": "#fff",
+      "background": "#174e43",
+      "ratio": 9.514157695741567,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Acción secundaria",
+      "foregroundToken": "--accent",
+      "backgroundToken": "--paper",
+      "foreground": "#24675c",
+      "background": "#fff",
+      "ratio": 6.625328615337689,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Acción secundaria hover",
+      "foregroundToken": "--ink",
+      "backgroundToken": "--surface-selected",
+      "foreground": "#203c3a",
+      "background": "#edf3ec",
+      "ratio": 10.533567296347384,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Enlace del pie",
+      "foregroundToken": "--accent",
+      "backgroundToken": "--surface-footer",
+      "foreground": "#24675c",
+      "background": "#ecefe7",
+      "ratio": 5.700015828539205,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Enlace hover",
+      "foregroundToken": "--accent-hover",
+      "backgroundToken": "--canvas",
+      "foreground": "#174e43",
+      "background": "#f6f5f0",
+      "ratio": 8.715776377194084,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Navegación activa",
+      "foregroundToken": "--accent",
+      "backgroundToken": "--surface-selected",
+      "foreground": "#24675c",
+      "background": "#edf3ec",
+      "ratio": 5.878359910750442,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Navegación hover",
+      "foregroundToken": "--muted",
+      "backgroundToken": "--surface-subtle",
+      "foreground": "#52655f",
+      "background": "#f1f5ef",
+      "ratio": 5.626230631843659,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Estado deshabilitado (legibilidad voluntaria)",
+      "foregroundToken": "--disabled-ink",
+      "backgroundToken": "--disabled-surface",
+      "foreground": "#52655f",
+      "background": "#f1f5ef",
+      "ratio": 5.626230631843659,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Éxito y menor precio",
+      "foregroundToken": "--success-ink",
+      "backgroundToken": "--success-surface",
+      "foreground": "#25604c",
+      "background": "#e6f3e9",
+      "ratio": 6.428700595625005,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Advertencia",
+      "foregroundToken": "--warning-ink",
+      "backgroundToken": "--warning-surface",
+      "foreground": "#805b17",
+      "background": "#fbefd8",
+      "ratio": 5.381362265760041,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Error y acción destructiva",
+      "foregroundToken": "--danger-ink",
+      "backgroundToken": "--paper",
+      "foreground": "#a33a27",
+      "background": "#fff",
+      "ratio": 6.579307789456058,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Acción destructiva hover",
+      "foregroundToken": "--danger-hover",
+      "backgroundToken": "--danger-surface",
+      "foreground": "#842d1d",
+      "background": "#fbebe5",
+      "ratio": 7.630606244507244,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Tienda especializada",
+      "foregroundToken": "--info-ink",
+      "backgroundToken": "--info-surface",
+      "foreground": "#426578",
+      "background": "#e8eff3",
+      "ratio": 5.37163275291042,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Multitienda",
+      "foregroundToken": "--multistore-ink",
+      "backgroundToken": "--multistore-surface",
+      "foreground": "#60517d",
+      "background": "#eeeafa",
+      "ratio": 5.987272233723351,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Aviso de prototipo",
+      "foregroundToken": "--disclaimer-ink",
+      "backgroundToken": "--disclaimer-surface",
+      "foreground": "#675028",
+      "background": "#f5e9ce",
+      "ratio": 6.326846424073599,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Aviso administrativo",
+      "foregroundToken": "--ink",
+      "backgroundToken": "--surface-selected",
+      "foreground": "#203c3a",
+      "background": "#edf3ec",
+      "ratio": 10.533567296347384,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Selección de texto",
+      "foregroundToken": "--on-accent",
+      "backgroundToken": "--accent",
+      "foreground": "#fff",
+      "background": "#24675c",
+      "ratio": 6.625328615337689,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Foco",
+      "foregroundToken": "--focus",
+      "backgroundToken": "--paper",
+      "foreground": "#a45c1a",
+      "background": "#fff",
+      "ratio": 5.091801116656426,
+      "minimum": 3,
+      "pass": true
+    },
+    {
+      "role": "Foco",
+      "foregroundToken": "--focus",
+      "backgroundToken": "--canvas",
+      "foreground": "#a45c1a",
+      "background": "#f6f5f0",
+      "ratio": 4.664522210913963,
+      "minimum": 3,
+      "pass": true
+    },
+    {
+      "role": "Foco",
+      "foregroundToken": "--focus",
+      "backgroundToken": "--surface-footer",
+      "foreground": "#a45c1a",
+      "background": "#ecefe7",
+      "ratio": 4.38066526896884,
+      "minimum": 3,
+      "pass": true
+    },
+    {
+      "role": "Foco",
+      "foregroundToken": "--focus",
+      "backgroundToken": "--surface-subtle",
+      "foreground": "#a45c1a",
+      "background": "#f1f5ef",
+      "ratio": 4.618388862155183,
+      "minimum": 3,
+      "pass": true
+    },
+    {
+      "role": "Foco",
+      "foregroundToken": "--focus",
+      "backgroundToken": "--surface-selected",
+      "foreground": "#a45c1a",
+      "background": "#edf3ec",
+      "ratio": 4.517729050959971,
+      "minimum": 3,
+      "pass": true
+    },
+    {
+      "role": "Foco",
+      "foregroundToken": "--focus",
+      "backgroundToken": "--best-surface",
+      "foreground": "#a45c1a",
+      "background": "#f2f8f0",
+      "ratio": 4.718563336233244,
+      "minimum": 3,
+      "pass": true
+    },
+    {
+      "role": "Foco",
+      "foregroundToken": "--focus",
+      "backgroundToken": "--warning-surface",
+      "foreground": "#a45c1a",
+      "background": "#fbefd8",
+      "ratio": 4.4710912355629375,
+      "minimum": 3,
+      "pass": true
+    },
+    {
+      "role": "Foco",
+      "foregroundToken": "--focus",
+      "backgroundToken": "--disclaimer-surface",
+      "foreground": "#a45c1a",
+      "background": "#f5e9ce",
+      "ratio": 4.226026924674875,
+      "minimum": 3,
+      "pass": true
+    },
+    {
+      "role": "Foco",
+      "foregroundToken": "--focus",
+      "backgroundToken": "--danger-surface",
+      "foreground": "#a45c1a",
+      "background": "#fbebe5",
+      "ratio": 4.3926742289317,
+      "minimum": 3,
+      "pass": true
+    },
+    {
+      "role": "Límite de campo / botón secundario",
+      "foregroundToken": "--control-border",
+      "backgroundToken": "--paper",
+      "foreground": "#76867c",
+      "background": "#fff",
+      "ratio": 3.83814260718999,
+      "minimum": 3,
+      "pass": true
+    },
+    {
+      "role": "Límite de campo / botón secundario",
+      "foregroundToken": "--control-border",
+      "backgroundToken": "--canvas",
+      "foreground": "#76867c",
+      "background": "#f6f5f0",
+      "ratio": 3.5160645574564686,
+      "minimum": 3,
+      "pass": true
+    },
+    {
+      "role": "Límite de campo / botón secundario",
+      "foregroundToken": "--control-border",
+      "backgroundToken": "--surface-footer",
+      "foreground": "#76867c",
+      "background": "#ecefe7",
+      "ratio": 3.3020963764011864,
+      "minimum": 3,
+      "pass": true
+    },
+    {
+      "role": "Límite de campo / botón secundario",
+      "foregroundToken": "--control-border",
+      "backgroundToken": "--surface-subtle",
+      "foreground": "#76867c",
+      "background": "#f1f5ef",
+      "ratio": 3.481289756275762,
+      "minimum": 3,
+      "pass": true
+    },
+    {
+      "role": "Límite de campo / botón secundario",
+      "foregroundToken": "--control-border",
+      "backgroundToken": "--surface-selected",
+      "foreground": "#76867c",
+      "background": "#edf3ec",
+      "ratio": 3.405413518903446,
+      "minimum": 3,
+      "pass": true
+    },
+    {
+      "role": "Etiqueta de categoría",
+      "foregroundToken": "--line-lego",
+      "backgroundToken": "--paper",
+      "foreground": "#c1121f",
+      "background": "#fff",
+      "ratio": 6.224436119827816,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Etiqueta de categoría",
+      "foregroundToken": "--line-gundam",
+      "backgroundToken": "--paper",
+      "foreground": "#1d4e89",
+      "background": "#fff",
+      "ratio": 8.389173240555158,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Etiqueta de categoría",
+      "foregroundToken": "--line-anime",
+      "backgroundToken": "--paper",
+      "foreground": "#6a2c91",
+      "background": "#fff",
+      "ratio": 8.816217583995313,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Etiqueta de categoría",
+      "foregroundToken": "--line-funko",
+      "backgroundToken": "--paper",
+      "foreground": "#b64b00",
+      "background": "#fff",
+      "ratio": 5.255981951432828,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Etiqueta de categoría",
+      "foregroundToken": "--line-transformers",
+      "backgroundToken": "--paper",
+      "foreground": "#1f7a6d",
+      "background": "#fff",
+      "ratio": 5.168721763389886,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Serie del historial",
+      "foregroundToken": "--chart-series-1",
+      "backgroundToken": "--paper",
+      "foreground": "#1d4e89",
+      "background": "#fff",
+      "ratio": 8.389173240555158,
+      "minimum": 3,
+      "pass": true
+    },
+    {
+      "role": "Serie del historial",
+      "foregroundToken": "--chart-series-2",
+      "backgroundToken": "--paper",
+      "foreground": "#c1121f",
+      "background": "#fff",
+      "ratio": 6.224436119827816,
+      "minimum": 3,
+      "pass": true
+    },
+    {
+      "role": "Serie del historial",
+      "foregroundToken": "--chart-series-3",
+      "backgroundToken": "--paper",
+      "foreground": "#1f7a6d",
+      "background": "#fff",
+      "ratio": 5.168721763389886,
+      "minimum": 3,
+      "pass": true
+    },
+    {
+      "role": "Serie del historial",
+      "foregroundToken": "--chart-series-4",
+      "backgroundToken": "--paper",
+      "foreground": "#b64b00",
+      "background": "#fff",
+      "ratio": 5.255981951432828,
+      "minimum": 3,
+      "pass": true
+    },
+    {
+      "role": "Serie del historial",
+      "foregroundToken": "--chart-series-5",
+      "backgroundToken": "--paper",
+      "foreground": "#6a2c91",
+      "background": "#fff",
+      "ratio": 8.816217583995313,
+      "minimum": 3,
+      "pass": true
+    },
+    {
+      "role": "Serie del historial",
+      "foregroundToken": "--chart-series-6",
+      "backgroundToken": "--paper",
+      "foreground": "#4a4e69",
+      "background": "#fff",
+      "ratio": 8.124076883674384,
+      "minimum": 3,
+      "pass": true
+    }
+  ],
+  "literalsOutsideRoot": [],
+  "undefinedTokens": []
+}

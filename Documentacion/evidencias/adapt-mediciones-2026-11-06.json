@@ -1,0 +1,931 @@
+[
+  {
+    "route": "catalogo",
+    "clientWidth": 305,
+    "documentWidth": 305,
+    "nav": [
+      {
+        "height": 44,
+        "right": 149.5,
+        "text": "Catálogo",
+        "width": 133.5
+      },
+      {
+        "height": 44,
+        "right": 289,
+        "text": "Tiendas",
+        "width": 133.5
+      },
+      {
+        "height": 44,
+        "right": 149.5,
+        "text": "Mi cotización1",
+        "width": 133.5
+      },
+      {
+        "height": 44,
+        "right": 289,
+        "text": "Administración",
+        "width": 133.5
+      }
+    ],
+    "overflow": [],
+    "scrollAreas": [],
+    "viewport": 320
+  },
+  {
+    "route": "catalogo",
+    "clientWidth": 375,
+    "documentWidth": 375,
+    "nav": [
+      {
+        "height": 44,
+        "right": 184.5,
+        "text": "Catálogo",
+        "width": 168.5
+      },
+      {
+        "height": 44,
+        "right": 359,
+        "text": "Tiendas",
+        "width": 168.5
+      },
+      {
+        "height": 44,
+        "right": 184.5,
+        "text": "Mi cotización1",
+        "width": 168.5
+      },
+      {
+        "height": 44,
+        "right": 359,
+        "text": "Administración",
+        "width": 168.5
+      }
+    ],
+    "overflow": [],
+    "scrollAreas": [],
+    "viewport": 390
+  },
+  {
+    "route": "catalogo",
+    "clientWidth": 466,
+    "documentWidth": 466,
+    "nav": [
+      {
+        "height": 44,
+        "right": 87.1875,
+        "text": "Catálogo",
+        "width": 71.1875
+      },
+      {
+        "height": 44,
+        "right": 170.71875,
+        "text": "Tiendas",
+        "width": 62.78125
+      },
+      {
+        "height": 44,
+        "right": 319.171875,
+        "text": "Mi cotización1",
+        "width": 127.6875
+      },
+      {
+        "height": 44,
+        "right": 450,
+        "text": "Administración",
+        "width": 110.078125
+      }
+    ],
+    "overflow": [],
+    "scrollAreas": [],
+    "viewport": 481
+  },
+  {
+    "route": "catalogo",
+    "clientWidth": 753,
+    "documentWidth": 753,
+    "nav": [
+      {
+        "height": 44,
+        "right": 436.125,
+        "text": "Catálogo",
+        "width": 70.28125
+      },
+      {
+        "height": 44,
+        "right": 498.71875,
+        "text": "Tiendas",
+        "width": 62.59375
+      },
+      {
+        "height": 44,
+        "right": 623.15625,
+        "text": "Mi cotización1",
+        "width": 124.4375
+      },
+      {
+        "height": 44,
+        "right": 729,
+        "text": "Administración",
+        "width": 105.84375
+      }
+    ],
+    "overflow": [],
+    "scrollAreas": [],
+    "viewport": 768
+  },
+  {
+    "route": "catalogo",
+    "clientWidth": 1265,
+    "documentWidth": 1265,
+    "nav": [
+      {
+        "height": 44,
+        "right": 863.15625,
+        "text": "Catálogo",
+        "width": 83.515625
+      },
+      {
+        "height": 44,
+        "right": 946.203125,
+        "text": "Tiendas",
+        "width": 75.046875
+      },
+      {
+        "height": 44,
+        "right": 1094.375,
+        "text": "Mi cotización1",
+        "width": 140.171875
+      },
+      {
+        "height": 44,
+        "right": 1225,
+        "text": "Administración",
+        "width": 122.625
+      }
+    ],
+    "overflow": [],
+    "scrollAreas": [],
+    "viewport": 1280
+  },
+  {
+    "route": "catalogo",
+    "clientWidth": 1905,
+    "documentWidth": 1905,
+    "nav": [
+      {
+        "height": 44,
+        "right": 1250.65625,
+        "text": "Catálogo",
+        "width": 83.515625
+      },
+      {
+        "height": 44,
+        "right": 1333.703125,
+        "text": "Tiendas",
+        "width": 75.046875
+      },
+      {
+        "height": 44,
+        "right": 1481.875,
+        "text": "Mi cotización1",
+        "width": 140.171875
+      },
+      {
+        "height": 44,
+        "right": 1612.5,
+        "text": "Administración",
+        "width": 122.625
+      }
+    ],
+    "overflow": [],
+    "scrollAreas": [],
+    "viewport": 1920
+  },
+  {
+    "route": "detalle",
+    "clientWidth": 305,
+    "documentWidth": 305,
+    "nav": [
+      {
+        "height": 44,
+        "right": 149.5,
+        "text": "Catálogo",
+        "width": 133.5
+      },
+      {
+        "height": 44,
+        "right": 289,
+        "text": "Tiendas",
+        "width": 133.5
+      },
+      {
+        "height": 44,
+        "right": 149.5,
+        "text": "Mi cotización1",
+        "width": 133.5
+      },
+      {
+        "height": 44,
+        "right": 289,
+        "text": "Administración",
+        "width": 133.5
+      }
+    ],
+    "overflow": [],
+    "scrollAreas": [
+      {
+        "scrollWidth": 930,
+        "tabIndex": -1,
+        "width": 271
+      },
+      {
+        "scrollWidth": 304,
+        "tabIndex": -1,
+        "width": 243
+      }
+    ],
+    "viewport": 320,
+    "chart": {
+      "height": 240,
+      "labels": [
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "$144.390"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "$154.790"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "$165.190"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "$175.590"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "7/9"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "3/11"
+        }
+      ],
+      "points": 27,
+      "rows": 27,
+      "viewBox": "0 0 245 240",
+      "width": 245
+    }
+  },
+  {
+    "route": "detalle",
+    "clientWidth": 375,
+    "documentWidth": 375,
+    "nav": [
+      {
+        "height": 44,
+        "right": 184.5,
+        "text": "Catálogo",
+        "width": 168.5
+      },
+      {
+        "height": 44,
+        "right": 359,
+        "text": "Tiendas",
+        "width": 168.5
+      },
+      {
+        "height": 44,
+        "right": 184.5,
+        "text": "Mi cotización1",
+        "width": 168.5
+      },
+      {
+        "height": 44,
+        "right": 359,
+        "text": "Administración",
+        "width": 168.5
+      }
+    ],
+    "overflow": [],
+    "scrollAreas": [
+      {
+        "scrollWidth": 930,
+        "tabIndex": -1,
+        "width": 341
+      },
+      {
+        "scrollWidth": 313,
+        "tabIndex": -1,
+        "width": 313
+      }
+    ],
+    "viewport": 390,
+    "chart": {
+      "height": 240,
+      "labels": [
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "$144.390"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "$154.790"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "$165.190"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "$175.590"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "7/9"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "6/10"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "3/11"
+        }
+      ],
+      "points": 27,
+      "rows": 27,
+      "viewBox": "0 0 315 240",
+      "width": 315
+    }
+  },
+  {
+    "route": "detalle",
+    "clientWidth": 753,
+    "documentWidth": 753,
+    "nav": [
+      {
+        "height": 44,
+        "right": 436.125,
+        "text": "Catálogo",
+        "width": 70.28125
+      },
+      {
+        "height": 44,
+        "right": 498.71875,
+        "text": "Tiendas",
+        "width": 62.59375
+      },
+      {
+        "height": 44,
+        "right": 623.15625,
+        "text": "Mi cotización1",
+        "width": 124.4375
+      },
+      {
+        "height": 44,
+        "right": 729,
+        "text": "Administración",
+        "width": 105.84375
+      }
+    ],
+    "overflow": [],
+    "scrollAreas": [
+      {
+        "scrollWidth": 930,
+        "tabIndex": -1,
+        "width": 703
+      },
+      {
+        "scrollWidth": 657,
+        "tabIndex": -1,
+        "width": 657
+      }
+    ],
+    "viewport": 768,
+    "chart": {
+      "height": 240,
+      "labels": [
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "$144.390"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "$154.790"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "$165.190"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "$175.590"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "7/9"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "15/9"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "29/9"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "13/10"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "26/10"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "3/11"
+        }
+      ],
+      "points": 27,
+      "rows": 27,
+      "viewBox": "0 0 659 240",
+      "width": 659
+    }
+  },
+  {
+    "route": "detalle",
+    "clientWidth": 829,
+    "documentWidth": 829,
+    "nav": [
+      {
+        "height": 44,
+        "right": 512.125,
+        "text": "Catálogo",
+        "width": 70.28125
+      },
+      {
+        "height": 44,
+        "right": 574.71875,
+        "text": "Tiendas",
+        "width": 62.59375
+      },
+      {
+        "height": 44,
+        "right": 699.15625,
+        "text": "Mi cotización1",
+        "width": 124.4375
+      },
+      {
+        "height": 44,
+        "right": 805,
+        "text": "Administración",
+        "width": 105.84375
+      }
+    ],
+    "overflow": [],
+    "scrollAreas": [
+      {
+        "scrollWidth": 930,
+        "tabIndex": -1,
+        "width": 779
+      },
+      {
+        "scrollWidth": 733,
+        "tabIndex": -1,
+        "width": 733
+      }
+    ],
+    "viewport": 844,
+    "chart": {
+      "height": 240,
+      "labels": [
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "$144.390"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "$154.790"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "$165.190"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "$175.590"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "7/9"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "15/9"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "29/9"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "13/10"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "26/10"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "3/11"
+        }
+      ],
+      "points": 27,
+      "rows": 27,
+      "viewBox": "0 0 735 240",
+      "width": 735
+    }
+  },
+  {
+    "route": "detalle",
+    "clientWidth": 1265,
+    "documentWidth": 1265,
+    "nav": [
+      {
+        "height": 44,
+        "right": 863.15625,
+        "text": "Catálogo",
+        "width": 83.515625
+      },
+      {
+        "height": 44,
+        "right": 946.203125,
+        "text": "Tiendas",
+        "width": 75.046875
+      },
+      {
+        "height": 44,
+        "right": 1094.375,
+        "text": "Mi cotización1",
+        "width": 140.171875
+      },
+      {
+        "height": 44,
+        "right": 1225,
+        "text": "Administración",
+        "width": 122.625
+      }
+    ],
+    "overflow": [],
+    "scrollAreas": [
+      {
+        "scrollWidth": 1183,
+        "tabIndex": -1,
+        "width": 1183
+      },
+      {
+        "scrollWidth": 1137,
+        "tabIndex": -1,
+        "width": 1137
+      }
+    ],
+    "viewport": 1280,
+    "chart": {
+      "height": 240,
+      "labels": [
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "$144.390"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "$154.790"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "$165.190"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "$175.590"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "7/9"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "15/9"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "29/9"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "13/10"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "26/10"
+        },
+        {
+          "font": "14px",
+          "height": 19,
+          "text": "3/11"
+        }
+      ],
+      "points": 27,
+      "rows": 27,
+      "viewBox": "0 0 1139 240",
+      "width": 1139
+    }
+  },
+  {
+    "route": "cotizacion",
+    "clientWidth": 305,
+    "documentWidth": 305,
+    "nav": [
+      {
+        "height": 44,
+        "right": 149.5,
+        "text": "Catálogo",
+        "width": 133.5
+      },
+      {
+        "height": 44,
+        "right": 289,
+        "text": "Tiendas",
+        "width": 133.5
+      },
+      {
+        "height": 44,
+        "right": 149.5,
+        "text": "Mi cotización1",
+        "width": 133.5
+      },
+      {
+        "height": 44,
+        "right": 289,
+        "text": "Administración",
+        "width": 133.5
+      }
+    ],
+    "overflow": [],
+    "scrollAreas": [
+      {
+        "scrollWidth": 564,
+        "tabIndex": -1,
+        "width": 239
+      }
+    ],
+    "viewport": 320,
+    "controls": [
+      {
+        "font": "13.44px",
+        "height": 44,
+        "tag": "BUTTON",
+        "width": 44
+      },
+      {
+        "font": "16px",
+        "height": 44,
+        "tag": "INPUT",
+        "width": 52
+      },
+      {
+        "font": "13.44px",
+        "height": 44,
+        "tag": "BUTTON",
+        "width": 44
+      }
+    ]
+  },
+  {
+    "route": "cotizacion",
+    "clientWidth": 375,
+    "documentWidth": 375,
+    "nav": [
+      {
+        "height": 44,
+        "right": 184.5,
+        "text": "Catálogo",
+        "width": 168.5
+      },
+      {
+        "height": 44,
+        "right": 359,
+        "text": "Tiendas",
+        "width": 168.5
+      },
+      {
+        "height": 44,
+        "right": 184.5,
+        "text": "Mi cotización1",
+        "width": 168.5
+      },
+      {
+        "height": 44,
+        "right": 359,
+        "text": "Administración",
+        "width": 168.5
+      }
+    ],
+    "overflow": [],
+    "scrollAreas": [
+      {
+        "scrollWidth": 564,
+        "tabIndex": -1,
+        "width": 309
+      }
+    ],
+    "viewport": 390,
+    "controls": [
+      {
+        "font": "13.44px",
+        "height": 44,
+        "tag": "BUTTON",
+        "width": 44
+      },
+      {
+        "font": "16px",
+        "height": 44,
+        "tag": "INPUT",
+        "width": 52
+      },
+      {
+        "font": "13.44px",
+        "height": 44,
+        "tag": "BUTTON",
+        "width": 44
+      }
+    ]
+  },
+  {
+    "route": "cotizacion",
+    "clientWidth": 753,
+    "documentWidth": 753,
+    "nav": [
+      {
+        "height": 44,
+        "right": 436.125,
+        "text": "Catálogo",
+        "width": 70.28125
+      },
+      {
+        "height": 44,
+        "right": 498.71875,
+        "text": "Tiendas",
+        "width": 62.59375
+      },
+      {
+        "height": 44,
+        "right": 623.15625,
+        "text": "Mi cotización1",
+        "width": 124.4375
+      },
+      {
+        "height": 44,
+        "right": 729,
+        "text": "Administración",
+        "width": 105.84375
+      }
+    ],
+    "overflow": [],
+    "scrollAreas": [
+      {
+        "scrollWidth": 667,
+        "tabIndex": -1,
+        "width": 667
+      }
+    ],
+    "viewport": 768,
+    "controls": [
+      {
+        "font": "13.44px",
+        "height": 44,
+        "tag": "BUTTON",
+        "width": 44
+      },
+      {
+        "font": "16px",
+        "height": 44,
+        "tag": "INPUT",
+        "width": 52
+      },
+      {
+        "font": "13.44px",
+        "height": 44,
+        "tag": "BUTTON",
+        "width": 44
+      }
+    ]
+  },
+  {
+    "route": "cotizacion",
+    "clientWidth": 1280,
+    "documentWidth": 1280,
+    "nav": [
+      {
+        "height": 44,
+        "right": 878.15625,
+        "text": "Catálogo",
+        "width": 83.515625
+      },
+      {
+        "height": 44,
+        "right": 961.203125,
+        "text": "Tiendas",
+        "width": 75.046875
+      },
+      {
+        "height": 44,
+        "right": 1109.375,
+        "text": "Mi cotización1",
+        "width": 140.171875
+      },
+      {
+        "height": 44,
+        "right": 1240,
+        "text": "Administración",
+        "width": 122.625
+      }
+    ],
+    "overflow": [],
+    "scrollAreas": [
+      {
+        "scrollWidth": 830,
+        "tabIndex": -1,
+        "width": 830
+      }
+    ],
+    "viewport": 1280,
+    "controls": [
+      {
+        "font": "13.44px",
+        "height": 44,
+        "tag": "BUTTON",
+        "width": 44
+      },
+      {
+        "font": "16px",
+        "height": 44,
+        "tag": "INPUT",
+        "width": 52
+      },
+      {
+        "font": "13.44px",
+        "height": 44,
+        "tag": "BUTTON",
+        "width": 44
+      }
+    ]
+  }
+]

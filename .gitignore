@@ -12,3 +12,6 @@ Software/.docker-local/
 .env
 .env.*
 !.env.example
+
+# Preferencias locales de Impeccable; el contexto compartido se versiona
+**/.impeccable/config.local.json
