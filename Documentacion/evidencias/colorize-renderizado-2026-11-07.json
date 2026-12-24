@@ -1,0 +1,589 @@
+{
+  "date": "2026-11-07",
+  "method": "Estilos computados y mediciones DOM en navegador integrado; viewport emulado.",
+  "pairs": [
+    {
+      "role": "Pie",
+      "foreground": "rgb(82, 101, 95)",
+      "background": "rgb(236, 239, 231)",
+      "ratio": 5.336630123567532,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Placeholder",
+      "foreground": "rgb(82, 101, 95)",
+      "background": "rgb(255, 255, 255)",
+      "ratio": 6.202952646222093,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Borde del buscador",
+      "foreground": "rgb(118, 134, 124)",
+      "background": "rgb(255, 255, 255)",
+      "ratio": 3.83814260718999,
+      "minimum": 3,
+      "pass": true
+    },
+    {
+      "role": "Foco sobre blanco",
+      "foreground": "rgb(164, 92, 26)",
+      "background": "rgb(255, 255, 255)",
+      "ratio": 5.091801116656426,
+      "minimum": 3,
+      "pass": true
+    },
+    {
+      "role": "Navegación activa",
+      "foreground": "rgb(36, 103, 92)",
+      "background": "rgb(237, 243, 236)",
+      "ratio": 5.878359910750442,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Deshabilitado",
+      "foreground": "rgb(82, 101, 95)",
+      "background": "rgb(241, 245, 239)",
+      "ratio": 5.626230631843659,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Error",
+      "foreground": "rgb(163, 58, 39)",
+      "background": "rgb(255, 255, 255)",
+      "ratio": 6.579307789456058,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Acción primaria",
+      "foreground": "rgb(255, 255, 255)",
+      "background": "rgb(36, 103, 92)",
+      "ratio": 6.625328615337689,
+      "minimum": 4.5,
+      "pass": true
+    },
+    {
+      "role": "Hover primario",
+      "foreground": "rgb(255, 255, 255)",
+      "background": "rgb(23, 78, 67)",
+      "ratio": 9.514157695741567,
+      "minimum": 4.5,
+      "pass": true
+    }
+  ],
+  "observations": [
+    {
+      "route": "catalogo",
+      "state": "normal",
+      "clientWidth": 1265,
+      "colors": [
+        {
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(82, 101, 95)",
+          "color": "rgb(82, 101, 95)",
+          "opacity": "1",
+          "outline": "rgb(82, 101, 95)",
+          "outlineWidth": "3px",
+          "selector": ".footer-inner p",
+          "textDecoration": "none"
+        },
+        {
+          "background": "rgb(236, 239, 231)",
+          "border": "rgb(219, 226, 219) rgb(32, 60, 58) rgb(32, 60, 58)",
+          "color": "rgb(32, 60, 58)",
+          "opacity": "1",
+          "outline": "rgb(32, 60, 58)",
+          "outlineWidth": "3px",
+          "selector": ".site-footer",
+          "textDecoration": "none"
+        },
+        {
+          "background": "rgb(237, 243, 236)",
+          "border": "rgb(36, 103, 92)",
+          "color": "rgb(36, 103, 92)",
+          "opacity": "1",
+          "outline": "rgb(36, 103, 92)",
+          "outlineWidth": "3px",
+          "selector": ".nav-list a.active",
+          "textDecoration": "underline"
+        },
+        {
+          "background": "rgb(255, 255, 255)",
+          "border": "rgb(118, 134, 124)",
+          "color": "rgb(32, 60, 58)",
+          "opacity": "1",
+          "outline": "rgb(32, 60, 58)",
+          "outlineWidth": "3px",
+          "selector": ".search-bar input",
+          "textDecoration": "none"
+        },
+        {
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(82, 101, 95)",
+          "color": "rgb(82, 101, 95)",
+          "opacity": "1",
+          "outline": "rgb(82, 101, 95)",
+          "outlineWidth": "3px",
+          "selector": ".search-bar input",
+          "textDecoration": "none"
+        },
+        {
+          "background": "rgb(241, 245, 239)",
+          "border": "rgb(219, 226, 219)",
+          "color": "rgb(82, 101, 95)",
+          "opacity": "1",
+          "outline": "rgb(82, 101, 95)",
+          "outlineWidth": "3px",
+          "selector": ".filters-body button:disabled",
+          "textDecoration": "none"
+        },
+        {
+          "background": "rgb(245, 233, 206)",
+          "border": "rgb(103, 80, 40) rgb(103, 80, 40) rgb(231, 217, 184)",
+          "color": "rgb(103, 80, 40)",
+          "opacity": "1",
+          "outline": "rgb(103, 80, 40)",
+          "outlineWidth": "3px",
+          "selector": ".disclaimer",
+          "textDecoration": "none"
+        },
+        {
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(82, 101, 95)",
+          "color": "rgb(82, 101, 95)",
+          "opacity": "1",
+          "outline": "rgb(82, 101, 95)",
+          "outlineWidth": "3px",
+          "selector": ".lead",
+          "textDecoration": "none"
+        }
+      ],
+      "documentWidth": 1265,
+      "viewport": 1280
+    },
+    {
+      "route": "catalogo",
+      "state": "foco",
+      "clientWidth": 1265,
+      "colors": [
+        {
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(82, 101, 95)",
+          "color": "rgb(82, 101, 95)",
+          "opacity": "1",
+          "outline": "rgb(82, 101, 95)",
+          "outlineWidth": "3px",
+          "selector": ".footer-inner p",
+          "textDecoration": "none"
+        },
+        {
+          "background": "rgb(236, 239, 231)",
+          "border": "rgb(219, 226, 219) rgb(32, 60, 58) rgb(32, 60, 58)",
+          "color": "rgb(32, 60, 58)",
+          "opacity": "1",
+          "outline": "rgb(32, 60, 58)",
+          "outlineWidth": "3px",
+          "selector": ".site-footer",
+          "textDecoration": "none"
+        },
+        {
+          "background": "rgb(237, 243, 236)",
+          "border": "rgb(36, 103, 92)",
+          "color": "rgb(36, 103, 92)",
+          "opacity": "1",
+          "outline": "rgb(36, 103, 92)",
+          "outlineWidth": "3px",
+          "selector": ".nav-list a.active",
+          "textDecoration": "underline"
+        },
+        {
+          "background": "rgb(255, 255, 255)",
+          "border": "rgb(118, 134, 124)",
+          "color": "rgb(32, 60, 58)",
+          "opacity": "1",
+          "outline": "rgb(164, 92, 26)",
+          "outlineWidth": "3px",
+          "selector": ".search-bar input",
+          "textDecoration": "none"
+        },
+        {
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(82, 101, 95)",
+          "color": "rgb(82, 101, 95)",
+          "opacity": "1",
+          "outline": "rgb(82, 101, 95)",
+          "outlineWidth": "3px",
+          "selector": ".search-bar input",
+          "textDecoration": "none"
+        },
+        {
+          "background": "rgb(241, 245, 239)",
+          "border": "rgb(219, 226, 219)",
+          "color": "rgb(82, 101, 95)",
+          "opacity": "1",
+          "outline": "rgb(82, 101, 95)",
+          "outlineWidth": "3px",
+          "selector": ".filters-body button:disabled",
+          "textDecoration": "none"
+        },
+        {
+          "background": "rgb(245, 233, 206)",
+          "border": "rgb(103, 80, 40) rgb(103, 80, 40) rgb(231, 217, 184)",
+          "color": "rgb(103, 80, 40)",
+          "opacity": "1",
+          "outline": "rgb(103, 80, 40)",
+          "outlineWidth": "3px",
+          "selector": ".disclaimer",
+          "textDecoration": "none"
+        },
+        {
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(82, 101, 95)",
+          "color": "rgb(82, 101, 95)",
+          "opacity": "1",
+          "outline": "rgb(82, 101, 95)",
+          "outlineWidth": "3px",
+          "selector": ".lead",
+          "textDecoration": "none"
+        }
+      ],
+      "documentWidth": 1265,
+      "viewport": 1280
+    },
+    {
+      "route": "catalogo",
+      "state": "vacio-movil",
+      "clientWidth": 375,
+      "colors": [
+        {
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(82, 101, 95)",
+          "color": "rgb(82, 101, 95)",
+          "opacity": "1",
+          "outline": "rgb(82, 101, 95)",
+          "outlineWidth": "3px",
+          "selector": ".footer-inner p",
+          "textDecoration": "none"
+        },
+        {
+          "background": "rgb(236, 239, 231)",
+          "border": "rgb(219, 226, 219) rgb(32, 60, 58) rgb(32, 60, 58)",
+          "color": "rgb(32, 60, 58)",
+          "opacity": "1",
+          "outline": "rgb(32, 60, 58)",
+          "outlineWidth": "3px",
+          "selector": ".site-footer",
+          "textDecoration": "none"
+        },
+        {
+          "background": "rgb(237, 243, 236)",
+          "border": "rgb(36, 103, 92)",
+          "color": "rgb(36, 103, 92)",
+          "opacity": "1",
+          "outline": "rgb(36, 103, 92)",
+          "outlineWidth": "3px",
+          "selector": ".nav-list a.active",
+          "textDecoration": "underline"
+        },
+        {
+          "background": "rgb(255, 255, 255)",
+          "border": "rgb(118, 134, 124)",
+          "color": "rgb(32, 60, 58)",
+          "opacity": "1",
+          "outline": "rgb(32, 60, 58)",
+          "outlineWidth": "3px",
+          "selector": ".search-bar input",
+          "textDecoration": "none"
+        },
+        {
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(82, 101, 95)",
+          "color": "rgb(82, 101, 95)",
+          "opacity": "1",
+          "outline": "rgb(82, 101, 95)",
+          "outlineWidth": "3px",
+          "selector": ".search-bar input",
+          "textDecoration": "none"
+        },
+        null,
+        {
+          "background": "rgb(245, 233, 206)",
+          "border": "rgb(103, 80, 40) rgb(103, 80, 40) rgb(231, 217, 184)",
+          "color": "rgb(103, 80, 40)",
+          "opacity": "1",
+          "outline": "rgb(103, 80, 40)",
+          "outlineWidth": "3px",
+          "selector": ".disclaimer",
+          "textDecoration": "none"
+        },
+        {
+          "background": "rgba(0, 0, 0, 0)",
+          "border": "rgb(82, 101, 95)",
+          "color": "rgb(82, 101, 95)",
+          "opacity": "1",
+          "outline": "rgb(82, 101, 95)",
+          "outlineWidth": "3px",
+          "selector": ".lead",
+          "textDecoration": "none"
+        }
+      ],
+      "documentWidth": 375,
+      "viewport": 390
+    },
+    {
+      "route": "detalle",
+      "state": "historial-movil",
+      "clientWidth": 375,
+      "documentWidth": 375,
+      "labels": [
+        {
+          "color": "rgb(82, 101, 95)",
+          "font": "14px"
+        },
+        {
+          "color": "rgb(82, 101, 95)",
+          "font": "14px"
+        },
+        {
+          "color": "rgb(82, 101, 95)",
+          "font": "14px"
+        },
+        {
+          "color": "rgb(82, 101, 95)",
+          "font": "14px"
+        },
+        {
+          "color": "rgb(82, 101, 95)",
+          "font": "14px"
+        },
+        {
+          "color": "rgb(82, 101, 95)",
+          "font": "14px"
+        },
+        {
+          "color": "rgb(82, 101, 95)",
+          "font": "14px"
+        }
+      ],
+      "legend": [
+        {
+          "dash": "none",
+          "stroke": "rgb(29, 78, 137)"
+        },
+        {
+          "dash": "8px, 4px",
+          "stroke": "rgb(193, 18, 31)"
+        },
+        {
+          "dash": "2px, 4px",
+          "stroke": "rgb(31, 122, 109)"
+        }
+      ],
+      "series": [
+        {
+          "dash": "none",
+          "stroke": "rgb(29, 78, 137)"
+        },
+        {
+          "dash": "8px, 4px",
+          "stroke": "rgb(193, 18, 31)"
+        },
+        {
+          "dash": "2px, 4px",
+          "stroke": "rgb(31, 122, 109)"
+        }
+      ],
+      "viewport": 390
+    },
+    {
+      "route": "cotizacion",
+      "state": "cantidad-minima",
+      "clientWidth": 375,
+      "disabled": {
+        "background": "rgb(241, 245, 239)",
+        "color": "rgb(82, 101, 95)",
+        "disabled": true,
+        "opacity": "1"
+      },
+      "documentWidth": 375,
+      "input": {
+        "border": "rgb(118, 134, 124)"
+      },
+      "quantity": "1",
+      "total": "$149.990",
+      "viewport": 390
+    },
+    {
+      "route": "administracion",
+      "state": "error-y-seleccion",
+      "clientWidth": 1265,
+      "documentWidth": 1265,
+      "error": {
+        "background": "rgba(0, 0, 0, 0)",
+        "border": "rgb(163, 58, 39)",
+        "color": "rgb(163, 58, 39)",
+        "decoration": "none",
+        "hover": true
+      },
+      "primary": {
+        "background": "rgb(36, 103, 92)",
+        "border": "rgb(36, 103, 92)",
+        "color": "rgb(255, 255, 255)",
+        "decoration": "none",
+        "hover": false
+      },
+      "selection": {
+        "background": "rgb(36, 103, 92)",
+        "border": "rgb(255, 255, 255)",
+        "color": "rgb(255, 255, 255)",
+        "decoration": "underline",
+        "hover": false
+      },
+      "surface": {
+        "background": "rgb(255, 255, 255)",
+        "border": "rgb(219, 226, 219)",
+        "color": "rgb(32, 60, 58)",
+        "decoration": "none",
+        "hover": true
+      },
+      "viewport": 1280
+    },
+    {
+      "route": "administracion",
+      "state": "estados-recoleccion",
+      "tags": [
+        {
+          "background": "rgb(251, 239, 216)",
+          "color": "rgb(128, 91, 23)",
+          "text": "Fallida"
+        },
+        {
+          "background": "rgb(230, 243, 233)",
+          "color": "rgb(37, 96, 76)",
+          "text": "Completa"
+        },
+        {
+          "background": "rgb(251, 239, 216)",
+          "color": "rgb(128, 91, 23)",
+          "text": "Parcial"
+        },
+        {
+          "background": "rgb(230, 243, 233)",
+          "color": "rgb(37, 96, 76)",
+          "text": "Completa"
+        },
+        {
+          "background": "rgb(230, 243, 233)",
+          "color": "rgb(37, 96, 76)",
+          "text": "Completa"
+        },
+        {
+          "background": "rgb(230, 243, 233)",
+          "color": "rgb(37, 96, 76)",
+          "text": "Completa"
+        }
+      ]
+    },
+    {
+      "route": "catalogo",
+      "state": "reflow",
+      "clientWidth": 305,
+      "documentWidth": 305,
+      "viewport": 320
+    },
+    {
+      "route": "catalogo",
+      "state": "reflow",
+      "clientWidth": 753,
+      "documentWidth": 753,
+      "viewport": 768
+    },
+    {
+      "route": "catalogo",
+      "state": "categorias",
+      "categories": [
+        {
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(193, 18, 31)",
+          "label": "LEGO"
+        },
+        {
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(193, 18, 31)",
+          "label": "LEGO"
+        },
+        {
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(193, 18, 31)",
+          "label": "LEGO"
+        },
+        {
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(29, 78, 137)",
+          "label": "Gundam"
+        },
+        {
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(29, 78, 137)",
+          "label": "Gundam"
+        },
+        {
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(29, 78, 137)",
+          "label": "Gundam"
+        },
+        {
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(106, 44, 145)",
+          "label": "Anime"
+        },
+        {
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(106, 44, 145)",
+          "label": "Anime"
+        },
+        {
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(106, 44, 145)",
+          "label": "Anime"
+        },
+        {
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(182, 75, 0)",
+          "label": "Funko"
+        },
+        {
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(182, 75, 0)",
+          "label": "Funko"
+        },
+        {
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(182, 75, 0)",
+          "label": "Funko"
+        },
+        {
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(31, 122, 109)",
+          "label": "Transformers"
+        },
+        {
+          "background": "rgb(255, 255, 255)",
+          "color": "rgb(31, 122, 109)",
+          "label": "Transformers"
+        }
+      ]
+    },
+    {
+      "route": "administracion",
+      "state": "hover-primario",
+      "background": "rgb(23, 78, 67)",
+      "color": "rgb(255, 255, 255)",
+      "hover": true
+    }
+  ]
+}

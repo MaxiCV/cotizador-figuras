@@ -74,3 +74,5 @@ Se adopta GitHub Flow: ramas breves `feat/...`, `fix/...` o `docs/...`, pull req
 
 - [Arquitectura y modelo previsto](Arquitectura.md).
 - [Reglas, diseño y validación](Diseno-y-validacion.md).
+- [Auditoría técnica de interfaz del 6 de noviembre de 2026](Auditoria-interfaz-2026-11-06.md).
+- [Colores, tokens y contraste del 7 de noviembre de 2026](Color-y-contraste-2026-11-07.md).

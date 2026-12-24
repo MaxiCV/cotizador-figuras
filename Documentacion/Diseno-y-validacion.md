@@ -58,7 +58,7 @@ También se construyó y arrancó la imagen con `docker compose up --build -d`. 
 9. A 390 px y en escritorio, comprobar ausencia de desbordamiento de página y desplazamiento propio de las tablas.
 10. En Docker, consultar `/health` y recargar una ruta interna directamente.
 
-La revisión visual de escritorio del catálogo y la ficha se realizó durante el desarrollo. La validación manual móvil y de teclado debe registrarse tras recorrer todos los controles; las pruebas de componentes no sustituyen esa revisión visual.
+La revisión visual de escritorio del catálogo y la ficha se realizó durante el desarrollo. El 6 de noviembre de 2026 se registraron comprobaciones de adaptación entre 320 y 1920 px, gráficos y controles de cantidad, junto con recorridos de teclado representativos. Véase el [seguimiento de adaptación y sus evidencias](Auditoria-interfaz-2026-11-06.md#seguimiento-de-adapt--6-de-noviembre-de-2026). No se ha completado un recorrido de todos los controles con lector de pantalla ni una validación en dispositivos móviles físicos; las pruebas de componentes no sustituyen esas revisiones.
 
 ## Próximas etapas
 
