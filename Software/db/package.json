@@ -8,9 +8,9 @@
     "node": ">=24"
   },
   "scripts": {
-    "migrate": "node src/migrate.ts",
-    "seed": "node src/seed.ts",
-    "reset": "node src/reset.ts",
+    "migrate": "node src/cli.ts migrate",
+    "seed": "node src/cli.ts seed",
+    "reset": "node src/cli.ts reset",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },

@@ -3,7 +3,6 @@ import { createSeedData } from '@cotizador/shared/data/seed';
 import { normalize, searchText } from '@cotizador/shared/domain/filters';
 import { hiddenReason } from '@cotizador/shared/domain/publication';
 import { PRODUCT_LINES, PRODUCT_TYPES } from '@cotizador/shared/types';
-import { runCommand } from './connection.ts';
 
 type Row = Record<string, unknown>;
 
@@ -107,11 +106,4 @@ export async function seed(client: ClientBase): Promise<void> {
     await client.query('ROLLBACK');
     throw error;
   }
-}
-
-if (import.meta.main) {
-  await runCommand(async (client) => {
-    await seed(client);
-    console.log('Datos de ejemplo cargados.');
-  });
 }

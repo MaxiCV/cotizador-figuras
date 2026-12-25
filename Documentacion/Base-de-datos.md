@@ -23,7 +23,7 @@ npm run db:seed
 
 Para revisarla con un cliente SQL: servidor `127.0.0.1`, puerto `5433`, y `cotizador` como base, usuario y contraseña.
 
-Si el puerto está ocupado, define `DB_PORT` en la misma terminal antes de usar los comandos, por ejemplo `$env:DB_PORT = "5440"`. `POSTGRES_PASSWORD` cambia la contraseña, pero solo al crear la base por primera vez. `DATABASE_URL` apunta los comandos a otro servidor.
+Si el puerto está ocupado, define otro en `Software/.env`, por ejemplo `DB_PORT=5440`. Git ignora ese archivo, y lo leen tanto Docker Compose como los demás comandos; una variable definida en la terminal tiene prioridad. `POSTGRES_PASSWORD` cambia la contraseña, pero solo al crear la base por primera vez. `DATABASE_URL` apunta a otro servidor todos los comandos, salvo `db:up`.
 
 ## Tablas
 
