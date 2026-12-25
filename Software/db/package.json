@@ -1,0 +1,28 @@
+{
+  "name": "@cotizador/db",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Esquema PostgreSQL, migraciones SQL y carga de los datos de ejemplo.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "migrate": "node src/migrate.ts",
+    "seed": "node src/seed.ts",
+    "reset": "node src/reset.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@cotizador/shared": "*",
+    "node-pg-migrate": "^9.0.1",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/pg": "^8.23.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  }
+}
