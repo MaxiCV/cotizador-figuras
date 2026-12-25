@@ -45,6 +45,7 @@ Este enfoque describe el propósito del producto; no acredita exclusividad, cobe
 
 - Comparar únicamente variantes equivalentes. Las asociaciones ambiguas quedan pendientes de revisión del operador y no se publican.
 - Una oferta sin precio válido, agotada o sin datos de producto se oculta; se conserva su historial. Si un producto queda sin ofertas publicables, se oculta del catálogo.
+- Si una tienda deja de vender online, sus ofertas online se ocultan y conservan su historial, igual que al dar de baja una sucursal o tienda.
 - Cuando la fuente no informa stock, puede mostrarse el precio sin afirmar disponibilidad. El stock online nunca se atribuye a una sucursal.
 - Identificar tienda, ámbito online o físico, vendedor cuando corresponda y fecha de observación. Una oferta física debe pertenecer a una sucursal de su misma tienda.
 - Una oferta retirada de una cotización guardada deja de sumar al total. Las condiciones de envío y retiro son informativas y no alteran los cálculos.

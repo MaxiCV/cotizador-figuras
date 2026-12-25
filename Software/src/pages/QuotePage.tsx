@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { useApp } from '../state/AppContext';
 import { clampQuantity, computeQuote, MAX_QUANTITY, MIN_QUANTITY, type QuoteLine } from '../domain/quote';
-import { formatCLP } from '../domain/format';
-import { scopeLabel } from '../domain/publication';
+import { formatCLP, formatDateTime } from '../domain/format';
 import { EmptyState, StoreKindTag } from '../components/ui';
 
 /** Campo de cantidad: permite borrar y escribir libremente; aplica el valor válido al instante y normaliza al salir. */
@@ -21,7 +20,7 @@ function QuantityInput({ id, value, onCommit }: { id: string; value: number; onC
       onChange={(e) => {
         setDraft(e.target.value);
         const n = Number(e.target.value);
-        if (e.target.value !== '' && Number.isInteger(n) && n >= MIN_QUANTITY && n <= MAX_QUANTITY) onCommit(n);
+        if (e.target.value !== '' && clampQuantity(n) === n) onCommit(n);
       }}
       onBlur={() => {
         const q = draft.trim() === '' ? value : clampQuantity(Number(draft));
@@ -34,8 +33,7 @@ function QuantityInput({ id, value, onCommit }: { id: string; value: number; onC
 
 export function QuotePage() {
   const { state, dispatch } = useApp();
-  const { data } = state;
-  const summary = computeQuote(data, state.quote);
+  const summary = computeQuote(state.data, state.quote);
 
   if (state.quote.length === 0) {
     return (
@@ -81,12 +79,12 @@ export function QuotePage() {
     );
   };
 
-  const removeButton = (line: QuoteLine) => (
+  const removeButton = (offerId: string, name: string) => (
     <button
       type="button"
       className="btn btn-ghost"
-      onClick={() => dispatch({ type: 'quote/remove', offerId: line.offer.id })}
-      aria-label={`Quitar ${line.product.name} de la cotización`}
+      onClick={() => dispatch({ type: 'quote/remove', offerId })}
+      aria-label={`Quitar ${name} de la cotización`}
     >
       Quitar
     </button>
@@ -130,14 +128,21 @@ export function QuotePage() {
                         <tr key={line.offer.id}>
                           <td data-label="Producto">
                             <Link to={`/producto/${line.product.id}`}>{line.product.name}</Link>
-                            <div className="muted small">{scopeLabel(line.offer, data)}</div>
+                            <div className="muted small">
+                              {line.offer.scopeLabel}
+                              {line.offer.seller && ` · Vende: ${line.offer.seller}`}
+                            </div>
+                            <div className="muted small">
+                              Precio actualizado:{' '}
+                              <time dateTime={line.offer.observedAt}>{formatDateTime(line.offer.observedAt)}</time>
+                            </div>
                           </td>
-                          <td data-label="Precio unitario">{formatCLP(line.offer.price!)}</td>
+                          <td data-label="Precio unitario">{formatCLP(line.offer.price)}</td>
                           <td data-label="Cantidad">{renderQuantity(line)}</td>
                           <td data-label="Subtotal" data-testid={`subtotal-${line.offer.id}`}>
                             <strong>{formatCLP(line.subtotal)}</strong>
                           </td>
-                          <td>{removeButton(line)}</td>
+                          <td>{removeButton(line.offer.id, line.product.name)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -168,17 +173,21 @@ export function QuotePage() {
               <h2 id="unavailable-title">Ofertas que ya no están disponibles</h2>
               <p className="muted small">No suman al total. Puedes quitarlas o buscar otra oferta del mismo producto.</p>
               <ul className="plain-list">
-                {summary.unavailable.map((line) => {
-                  return (
-                    <li key={line.offer.id}>
-                      <Link to={`/producto/${line.product.id}`}>{line.product.name}</Link>{' '}
-                      <span className="muted small">
-                        ({line.store?.name ?? 'Tienda no disponible'} · Oferta retirada de la comparación)
-                      </span>{' '}
-                      {removeButton(line)}
-                    </li>
-                  );
-                })}
+                {summary.unavailable.map(({ item, product, store }) => (
+                  <li key={item.offerId}>
+                    {product ? (
+                      <>
+                        <Link to={`/producto/${product.id}`}>{product.name}</Link>{' '}
+                        <span className="muted small">
+                          ({store?.name ?? 'Tienda no disponible'} · Oferta retirada de la comparación)
+                        </span>
+                      </>
+                    ) : (
+                      'Una oferta que ya no existe en el catálogo'
+                    )}{' '}
+                    {removeButton(item.offerId, product?.name ?? 'una oferta que ya no existe')}
+                  </li>
+                ))}
               </ul>
             </section>
           )}

@@ -1,48 +1,75 @@
-import { createContext, useContext, useEffect, useReducer, type Dispatch, type ReactNode } from 'react';
-import { createInitialState, reducer, type Action, type AppState } from './reducer';
-import { isCatalogData } from './validation';
-import { clampQuantity } from '../domain/quote';
-
-/** Clave versionada: si cambia la forma de los datos, se incrementa y se descarta lo antiguo. */
-export const STORAGE_KEY = 'cotizador-figuras-chile:v1';
-
-export function loadState(): AppState {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createInitialState();
-    const parsed = JSON.parse(raw) as Partial<AppState>;
-    if (!parsed || !isCatalogData(parsed.data) || !Array.isArray(parsed.quote)) return createInitialState();
-    const seen = new Set<string>();
-    const quote = parsed.quote.filter((item) => {
-      if (!item || typeof item.offerId !== 'string' || typeof item.quantity !== 'number' || !Number.isFinite(item.quantity) || seen.has(item.offerId) || !parsed.data!.offers.some((o) => o.id === item.offerId)) return false;
-      seen.add(item.offerId);
-      return true;
-    }).map((item) => ({ offerId: item.offerId, quantity: clampQuantity(item.quantity) }));
-    return { data: parsed.data, quote, operator: parsed.operator === true };
-  } catch {
-    return createInitialState();
-  }
-}
+import { createContext, useContext, useEffect, useReducer, useRef, useState, type Dispatch, type ReactNode } from 'react';
+import { addOffer, type AddResult } from '../domain/quote';
+import { checkEdit, reducer, type Action, type AppState, type CatalogEdit } from './reducer';
+import { loadSlice, loadState, saveSlice, STORAGE_KEYS, storedValue, type Slice } from './storage';
+import type { Result } from './validation';
 
 interface AppContextValue {
   state: AppState;
   dispatch: Dispatch<Action>;
+  /** Agrega una unidad a la cotización y responde qué ocurrió, para anunciarlo tal cual. */
+  addToQuote: (offerId: string) => AddResult;
+  /** Aplica un cambio del operador al catálogo, o responde por qué se rechaza. */
+  editCatalog: (edit: CatalogEdit) => Result;
+  /** Partes cuyo último cambio no se pudo guardar: siguen en memoria, pero se pierden al recargar. */
+  unsaved: Record<Slice, boolean>;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
 
-export function AppProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, undefined, loadState);
+/**
+ * Mantiene una parte del estado al día con su clave: guarda lo que cambia aquí y adopta lo que cambian
+ * otras pestañas. Devuelve `true` si el último cambio no se pudo guardar.
+ */
+function useStoredSlice(slice: Slice, state: AppState, dispatch: Dispatch<Action>): boolean {
+  const value = storedValue(slice, state);
+  // Lo último que se leyó o se guardó. Si `value` es eso mismo, no hay nada que escribir:
+  // así lo que llega de otra pestaña no vuelve a guardarse, y las pestañas no se responden entre sí.
+  const synced = useRef(value);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // Almacenamiento lleno o deshabilitado: el prototipo sigue funcionando en memoria.
-    }
-  }, [state]);
+    const ok = value === synced.current || saveSlice(slice, value);
+    if (ok) synced.current = value;
+    setFailed(!ok);
+  }, [slice, value]);
 
-  return <AppContext.Provider value={{ state, dispatch }}>{children}</AppContext.Provider>;
+  useEffect(() => {
+    const adopt = (event: StorageEvent) => {
+      // `key` es null cuando otra pestaña vació todo el almacenamiento.
+      if (event.key !== null && event.key !== STORAGE_KEYS[slice]) return;
+      // Se relee en vez de usar `event.newValue`, que puede llegar cuando ya hay algo más reciente guardado.
+      const patch = loadSlice(slice);
+      synced.current = storedValue(slice, patch);
+      dispatch({ type: 'hydrate', patch });
+    };
+    window.addEventListener('storage', adopt);
+    return () => window.removeEventListener('storage', adopt);
+  }, [slice, dispatch]);
+
+  return failed;
+}
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  const [state, dispatch] = useReducer(reducer, undefined, loadState);
+  const unsaved = {
+    quote: useStoredSlice('quote', state, dispatch),
+    catalog: useStoredSlice('catalog', state, dispatch),
+    operator: useStoredSlice('operator', state, dispatch),
+  };
+
+  const addToQuote = (offerId: string) => {
+    const { result } = addOffer(state.data, state.quote, offerId);
+    dispatch({ type: 'quote/add', offerId });
+    return result;
+  };
+
+  const editCatalog = (edit: CatalogEdit) => {
+    dispatch(edit);
+    return checkEdit(state, edit);
+  };
+
+  return <AppContext.Provider value={{ state, dispatch, addToQuote, editCatalog, unsaved }}>{children}</AppContext.Provider>;
 }
 
 export function useApp(): AppContextValue {

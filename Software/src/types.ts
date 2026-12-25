@@ -4,9 +4,13 @@
  * Separa producto, tienda, sucursal, oferta y recolección. Internamente, cada
  * oferta conserva su historial de precios (PriceObservation) y cada recolección
  * registra su ejecución (CollectionRun).
+ *
+ * Los valores cerrados se declaran como tuplas: el tipo sale de ellas y la validación
+ * de lo guardado las usa tal cual, así que no pueden quedar distintos.
  */
 
-export type StoreKind = 'especializada' | 'multitienda';
+export const STORE_KINDS = ['especializada', 'multitienda'] as const;
+export type StoreKind = (typeof STORE_KINDS)[number];
 
 export interface Store {
   id: string;
@@ -14,7 +18,7 @@ export interface Store {
   kind: StoreKind;
   website: string;
   description: string;
-  /** Indica si la tienda vende online (las ofertas online no se atribuyen a sucursales). */
+  /** Indica si la tienda vende online. Si no, sus ofertas online se ocultan (nunca se atribuyen a sucursales). */
   sellsOnline: boolean;
 }
 
@@ -28,14 +32,17 @@ export interface Branch {
   hours: string;
 }
 
-export type ProductType =
-  | 'Set de construcción'
-  | 'Model kit'
-  | 'Figura de acción'
-  | 'Figura de colección'
-  | 'Figura de vinilo';
+export const PRODUCT_TYPES = [
+  'Set de construcción',
+  'Model kit',
+  'Figura de acción',
+  'Figura de colección',
+  'Figura de vinilo',
+] as const;
+export type ProductType = (typeof PRODUCT_TYPES)[number];
 
-export type ProductLine = 'LEGO' | 'Gundam' | 'Anime' | 'Funko' | 'Transformers';
+export const PRODUCT_LINES = ['LEGO', 'Gundam', 'Anime', 'Funko', 'Transformers'] as const;
+export type ProductLine = (typeof PRODUCT_LINES)[number];
 
 /** Producto canónico: identifica una variante concreta (marca, franquicia, modelo, escala y edición). */
 export interface Product {
@@ -57,10 +64,12 @@ export interface Product {
  * - `out_of_stock`: la tienda informa agotado (la oferta se oculta).
  * - `unknown`: la página no informa stock (se muestra solo el precio).
  */
-export type Availability = 'in_stock' | 'out_of_stock' | 'unknown';
+export const AVAILABILITIES = ['in_stock', 'out_of_stock', 'unknown'] as const;
+export type Availability = (typeof AVAILABILITIES)[number];
 
 /** Estado de la asociación entre la publicación de la tienda y el producto canónico. */
-export type MatchStatus = 'confirmed' | 'pending' | 'rejected';
+export const MATCH_STATUSES = ['confirmed', 'pending', 'rejected'] as const;
+export type MatchStatus = (typeof MATCH_STATUSES)[number];
 
 export interface Offer {
   id: string;
@@ -91,7 +100,8 @@ export interface PriceObservation {
   price: number;
 }
 
-export type RunStatus = 'ok' | 'parcial' | 'fallida';
+export const RUN_STATUSES = ['ok', 'parcial', 'fallida'] as const;
+export type RunStatus = (typeof RUN_STATUSES)[number];
 
 export interface CollectionRun {
   id: string;

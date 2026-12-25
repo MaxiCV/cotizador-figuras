@@ -22,6 +22,13 @@ const shortDate = new Intl.DateTimeFormat('es-CL', {
   month: '2-digit',
 });
 
+const fullDate = new Intl.DateTimeFormat('es-CL', {
+  timeZone: TIME_ZONE,
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+});
+
 /** Formato chileno: $149.990 */
 export function formatCLP(value: number): string {
   return clp.format(value);
@@ -32,7 +39,12 @@ export function formatDateTime(iso: string): string {
   return dateTime.format(new Date(iso));
 }
 
-/** Día y mes en America/Santiago, p. ej. 03-11 */
+/** Día calendario en America/Santiago, p. ej. 03-11-2026. Dos momentos son del mismo día si coincide. */
+export function calendarDay(iso: string): string {
+  return fullDate.format(new Date(iso));
+}
+
+/** Día y mes en America/Santiago, p. ej. 3/11 */
 export function formatShortDate(iso: string): string {
   return shortDate.format(new Date(iso));
 }

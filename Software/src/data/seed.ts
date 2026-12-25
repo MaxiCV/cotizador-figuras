@@ -179,6 +179,14 @@ const LAST_VALID: Record<string, string> = {
   paris: '2026-11-02T09:55:00-03:00',
 };
 
+const WEEK = 7 * 24 * 60 * 60 * 1000;
+
+/** Última observación válida de una oferta. Las que hoy no tienen datos se observaron por última vez dos semanas antes. */
+function lastObservedAt(s: OfferSpec): string {
+  const last = LAST_VALID[s.storeId];
+  return s.price === null ? new Date(Date.parse(last) - 2 * WEEK).toISOString() : last;
+}
+
 function productName(id: string): string {
   return products.find((p) => p.id === id)?.name ?? id;
 }
@@ -193,7 +201,7 @@ export const offers: Offer[] = specs.map((s) => {
     sourceTitle: s.sourceTitle ?? productName(s.productId),
     price: s.price,
     url: store.website,
-    observedAt: LAST_VALID[s.storeId],
+    observedAt: lastObservedAt(s),
     availability: s.availability,
     seller: s.seller,
     shippingInfo: s.branchId ? 'Compra presencial en sucursal.' : SHIPPING[s.storeId],
@@ -210,20 +218,19 @@ function roundClp(value: number): number {
 
 function buildObservations(): PriceObservation[] {
   const result: PriceObservation[] = [];
-  const week = 7 * 24 * 60 * 60 * 1000;
   specs.forEach((s, index) => {
-    const end = Date.parse(LAST_VALID[s.storeId]);
+    const end = Date.parse(lastObservedAt(s));
     const base = s.price ?? s.lastKnownPrice;
     if (base == null || s.matchStatus === 'pending') return;
-    // Las ofertas sin datos actuales conservan su historial hasta dos semanas atrás.
-    const points = s.price == null ? VARIATIONS.length - 2 : VARIATIONS.length;
+    // Las ofertas sin datos actuales tienen dos observaciones menos: su historial termina antes.
+    const points = s.price === null ? VARIATIONS.length - 2 : VARIATIONS.length;
     for (let i = 0; i < points; i++) {
       // Desfase por oferta para que las curvas no sean idénticas.
       const variation = VARIATIONS[(i + index) % (VARIATIONS.length - 1)];
       const isLast = i === VARIATIONS.length - 1;
       result.push({
         offerId: s.id,
-        observedAt: new Date(end - (VARIATIONS.length - 1 - i) * week).toISOString(),
+        observedAt: new Date(end - (points - 1 - i) * WEEK).toISOString(),
         price: isLast ? base : roundClp(base * variation),
       });
     }

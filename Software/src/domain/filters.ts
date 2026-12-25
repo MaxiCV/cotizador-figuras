@@ -1,5 +1,5 @@
-import type { CatalogData, Offer, Product } from '../types';
-import { lowestPrice, publishableOffers } from './publication';
+import type { CatalogData, Product, Store } from '../types';
+import { publishableOffers, visibleProducts, type PublishedOffer } from './publication';
 
 export type SortOrder = 'relevancia' | 'precio-asc' | 'precio-desc' | 'nombre';
 
@@ -27,7 +27,7 @@ export const EMPTY_FILTERS: CatalogFilters = {
 
 export interface ProductSummary {
   product: Product;
-  offers: Offer[];
+  offers: PublishedOffer[];
   lowest: number;
   storeCount: number;
 }
@@ -63,7 +63,7 @@ export function filterProducts(data: CatalogData, filters: CatalogFilters): Prod
     if (filters.brand && product.brand !== filters.brand) continue;
     if (filters.franchise && product.franchise !== filters.franchise) continue;
     if (!matchesQuery(product, filters.q)) continue;
-    const lowest = lowestPrice(offers)!;
+    const lowest = offers[0].price; // Vienen ordenadas de menor a mayor precio.
     if (filters.minPrice !== null && lowest < filters.minPrice) continue;
     if (filters.maxPrice !== null && lowest > filters.maxPrice) continue;
     summaries.push({
@@ -98,7 +98,7 @@ export interface Facets {
 
 /** Opciones de filtro calculadas solo con productos visibles. */
 export function buildFacets(data: CatalogData): Facets {
-  const visible = data.products.filter((p) => publishableOffers(data, p.id).length > 0);
+  const visible = visibleProducts(data);
   const unique = (values: string[]) => [...new Set(values)].sort((a, b) => a.localeCompare(b, 'es'));
   return {
     types: unique(visible.map((p) => p.type)),
@@ -125,6 +125,21 @@ export function filtersFromParams(params: URLSearchParams): CatalogFilters {
     minPrice: num('min'),
     maxPrice: num('max'),
     sort: sort && ['relevancia', 'precio-asc', 'precio-desc', 'nombre'].includes(sort) ? sort : 'relevancia',
+  };
+}
+
+/**
+ * Descarta los filtros que ya no son una opción, como la tienda de un enlace antiguo que después se eliminó.
+ * Si se aplicaran, la página diría «Todas» y no mostraría ningún producto.
+ */
+export function dropUnknownFilters(filters: CatalogFilters, facets: Facets, stores: Store[]): CatalogFilters {
+  const known = (value: string, options: string[]) => (options.includes(value) ? value : '');
+  return {
+    ...filters,
+    type: known(filters.type, facets.types),
+    brand: known(filters.brand, facets.brands),
+    franchise: known(filters.franchise, facets.franchises),
+    store: known(filters.store, stores.map((s) => s.id)),
   };
 }
 
