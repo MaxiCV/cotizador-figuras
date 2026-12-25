@@ -1,11 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { formatCLP, formatShortDate } from '../domain/format';
-
-export interface ChartSeries {
-  id: string;
-  label: string;
-  points: { observedAt: string; price: number }[];
-}
+import { historyByDay, type HistorySeries } from '../domain/history';
 
 const COLORS = Array.from({ length: 6 }, (_, i) => `var(--chart-series-${i + 1})`);
 // El trazo se repite en la leyenda para identificar series sin depender del color.
@@ -13,9 +8,14 @@ const DASHES = [undefined, '8 4', '2 4', '10 4 2 4', '5 3', '10 3 2 3 2 3'];
 const INITIAL_WIDTH = 640;
 const HEIGHT = 240;
 const PAD = { top: 16, right: 24, bottom: 36, left: 84 };
+/** Distancia mínima entre los centros de dos etiquetas de día para que no se encimen. */
+const LABEL_GAP = 48;
 
-/** Gráfico SVG simple del historial de precios, con tabla accesible equivalente. */
-export function PriceHistoryChart({ series }: { series: ChartSeries[] }) {
+/**
+ * Gráfico SVG simple del historial de precios, con tabla accesible equivalente.
+ * El gráfico ubica cada observación en su fecha y hora; la tabla y las etiquetas del eje van por día.
+ */
+export function PriceHistoryChart({ series }: { series: HistorySeries[] }) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [width, setWidth] = useState(INITIAL_WIDTH);
   const all = series.flatMap((s) => s.points);
@@ -57,10 +57,16 @@ export function PriceHistoryChart({ series }: { series: ChartSeries[] }) {
   const y = (p: number) => PAD.top + (1 - (p - pMin) / Math.max(1, pMax - pMin)) * (HEIGHT - PAD.top - PAD.bottom);
 
   const yTicks = Array.from({ length: 4 }, (_, i) => pMin + ((pMax - pMin) * i) / 3);
-  const dates = [...new Set(all.map((p) => p.observedAt))].sort();
-  // Reduce las etiquetas, no las observaciones: conserva extremos y tabla completa.
-  const tickCount = Math.min(dates.length, Math.max(2, Math.min(6, Math.floor((width - PAD.left - PAD.right) / 72) + 1)));
-  const xTicks = Array.from({ length: tickCount }, (_, i) => dates[Math.round(i * (dates.length - 1) / Math.max(1, tickCount - 1))]);
+  const days = historyByDay(series);
+  // Reduce las etiquetas, no las observaciones: la tabla queda completa y ningún día se rotula dos veces.
+  const tickCount = Math.min(days.length, Math.max(2, Math.min(6, Math.floor((width - PAD.left - PAD.right) / 72) + 1)));
+  const tickStep = (days.length - 1) / Math.max(1, tickCount - 1);
+  const xTicks = Array.from({ length: tickCount }, (_, i) => days[Math.round(i * tickStep)].observedAt)
+    // Dos días seguidos pueden quedar muy juntos si hay poca historia: se rotula el más reciente.
+    .reduceRight<string[]>((kept, tick) => {
+      const tooClose = kept.length > 0 && x(Date.parse(kept[0])) - x(Date.parse(tick)) < LABEL_GAP;
+      return tooClose ? kept : [tick, ...kept];
+    }, []);
 
   return (
     <figure className="chart">
@@ -106,7 +112,7 @@ export function PriceHistoryChart({ series }: { series: ChartSeries[] }) {
       <details className="chart-table">
         <summary>Ver datos del historial en tabla</summary>
         <div className="table-wrap">
-          <table>
+          <table aria-label="Historial de precios por día">
             <thead>
               <tr>
                 <th scope="col">Fecha</th>
@@ -118,12 +124,12 @@ export function PriceHistoryChart({ series }: { series: ChartSeries[] }) {
               </tr>
             </thead>
             <tbody>
-              {dates.map((d) => (
-                <tr key={d}>
-                  <th scope="row">{formatShortDate(d)}</th>
+              {days.map((day) => (
+                <tr key={day.observedAt}>
+                  <th scope="row">{formatShortDate(day.observedAt)}</th>
                   {series.map((s) => {
-                    const point = s.points.find((p) => p.observedAt === d);
-                    return <td key={s.id}>{point ? formatCLP(point.price) : '—'}</td>;
+                    const price = day.prices[s.id];
+                    return <td key={s.id}>{price === undefined ? '—' : formatCLP(price)}</td>;
                   })}
                 </tr>
               ))}

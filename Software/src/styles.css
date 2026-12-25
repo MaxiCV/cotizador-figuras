@@ -267,6 +267,22 @@ img,svg {
   color: var(--on-accent);
   font-size: .72rem;
 }
+.badge-alert {
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--warning-border);
+  border-radius: 6px;
+  background: var(--warning-surface);
+  color: var(--warning-ink);
+  font-size: .72rem;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+}
+/* Caja propia para que el signo no herede el subrayado del enlace activo. */
+.badge-alert>[aria-hidden] {
+  display: inline-block;
+}
 .page-head {
   margin-bottom: 28px;
   max-width: 940px;
@@ -776,7 +792,7 @@ th {
 .quote-table td:first-child {
   min-width: 155px;
 }
-.quote-table td:nth-child(2) {
+.quote-table td:nth-child(2),.quote-table time {
   white-space: nowrap;
 }
 .quote-table th,.quote-table td {
@@ -836,6 +852,23 @@ th {
 }
 .unavailable {
   border-color: var(--warning-border);
+}
+/* Se queda abajo hasta llegar a su lugar, sobre el pie: el fallo se ve aunque la página esté desplazada. */
+.save-alert {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  margin: 0;
+  padding: 14px 24px;
+  border-top: 1px solid var(--danger-ink);
+  background: var(--danger-surface);
+  color: var(--danger-ink);
+  font-size: .85rem;
+  text-align: center;
+}
+/* Al navegar con teclado, el elemento enfocado no queda debajo del aviso. */
+html:has(.save-alert) {
+  scroll-padding-bottom: 8rem;
 }
 .site-footer {
   border-top: 1px solid var(--border);

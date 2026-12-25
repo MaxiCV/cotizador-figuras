@@ -1,14 +1,23 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useApp } from '../state/AppContext';
-import { findStore, publishableOffers, scopeLabel } from '../domain/publication';
+import { publishableOffers } from '../domain/publication';
+import { MAX_QUANTITY, quantityOf, type AddResult } from '../domain/quote';
 import { formatCLP, formatDateTime } from '../domain/format';
+import { offerHistory, type HistorySeries } from '../domain/history';
 import { AvailabilityBadge, EmptyState, ProductThumb, StoreKindTag } from '../components/ui';
-import { PriceHistoryChart, type ChartSeries } from '../components/PriceHistoryChart';
+import { PriceHistoryChart } from '../components/PriceHistoryChart';
+
+/** Qué anunciar según lo que de verdad ocurrió al agregar. */
+const ADD_MESSAGES: Record<AddResult, (offer: string) => string> = {
+  added: (offer) => `Se agregó ${offer} a tu cotización.`,
+  capped: (offer) => `No se agregó: ya tienes ${MAX_QUANTITY} unidades de ${offer}, el máximo por oferta.`,
+  unavailable: (offer) => `No se agregó: la oferta de ${offer} ya no está disponible.`,
+};
 
 export function ProductPage() {
   const { productId } = useParams();
-  const { state, dispatch } = useApp();
+  const { state, addToQuote } = useApp();
   const { data } = state;
   const [status, setStatus] = useState('');
   const product = data.products.find((p) => p.id === productId);
@@ -24,15 +33,12 @@ export function ProductPage() {
   }
 
   const offers = publishableOffers(data, product.id);
-  const quantityInQuote = (offerId: string) => state.quote.find((i) => i.offerId === offerId)?.quantity ?? 0;
 
-  const series: ChartSeries[] = offers
+  const series: HistorySeries[] = offers
     .map((offer) => ({
       id: offer.id,
-      label: `${findStore(data, offer.storeId)?.name ?? '—'} · ${scopeLabel(offer, data)}`,
-      points: data.observations
-        .filter((o) => o.offerId === offer.id)
-        .sort((a, b) => a.observedAt.localeCompare(b.observedAt)),
+      label: `${offer.store.name} · ${offer.scopeLabel}`,
+      points: offerHistory(data, offer.id),
     }))
     .filter((s) => s.points.length > 0);
 
@@ -46,8 +52,7 @@ export function ProductPage() {
   ];
 
   const add = (offerId: string, storeName: string) => {
-    dispatch({ type: 'quote/add', offerId });
-    setStatus(`Se agregó ${product.name} (${storeName}) a tu cotización.`);
+    setStatus(ADD_MESSAGES[addToQuote(offerId)](`${product.name} (${storeName})`));
   };
 
   return (
@@ -106,8 +111,8 @@ export function ProductPage() {
                 </thead>
                 <tbody>
                   {offers.map((offer, index) => {
-                    const store = findStore(data, offer.storeId)!;
-                    const inQuote = quantityInQuote(offer.id);
+                    const { store } = offer;
+                    const inQuote = quantityOf(state.quote, offer.id);
                     return (
                       <tr key={offer.id} className={index === 0 ? 'best' : undefined}>
                         <td data-label="Tienda">
@@ -120,9 +125,9 @@ export function ProductPage() {
                           </div>
                           {offer.seller && <div className="muted small">Vende: {offer.seller}</div>}
                         </td>
-                        <td data-label="Ámbito">{scopeLabel(offer, data)}</td>
+                        <td data-label="Ámbito">{offer.scopeLabel}</td>
                         <td data-label="Precio">
-                          <strong className="price">{formatCLP(offer.price!)}</strong>
+                          <strong className="price">{formatCLP(offer.price)}</strong>
                           {index === 0 && offers.length > 1 && <div className="tag tag-best">Menor precio</div>}
                         </td>
                         <td data-label="Disponibilidad">
@@ -139,11 +144,16 @@ export function ProductPage() {
                             type="button"
                             className="btn btn-primary"
                             onClick={() => add(offer.id, store.name)}
-                            aria-label={`Agregar oferta de ${store.name}, ${scopeLabel(offer, data)}, a la cotización`}
+                            aria-label={`Agregar oferta de ${store.name}, ${offer.scopeLabel}, a la cotización`}
                           >
                             Agregar
                           </button>
-                          {inQuote > 0 && <div className="muted small">En tu lista: {inQuote}</div>}
+                          {inQuote > 0 && (
+                            <div className="muted small">
+                              En tu lista: {inQuote}
+                              {inQuote >= MAX_QUANTITY && ' (máximo)'}
+                            </div>
+                          )}
                         </td>
                       </tr>
                     );
