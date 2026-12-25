@@ -1,8 +1,8 @@
-node_modules
-dist
-coverage
-.vite
+**/node_modules
+**/dist
+**/coverage
+**/.vite
 .docker-local
-*.tsbuildinfo
-*.log
-.env*
+**/*.tsbuildinfo
+**/*.log
+**/.env*
