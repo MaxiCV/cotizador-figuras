@@ -59,7 +59,7 @@ La versión Docker usa el almacenamiento del navegador, no un volumen de datos. 
 
 ## Límites de esta versión
 
-No hay API, PostgreSQL, autenticación real ni recolección automática ejecutándose. La administración se habilita con «Entrar a la demostración» y no representa una barrera de seguridad. Las URLs de ofertas llevan a la portada de cada tienda y no a una oferta comercial real. No hay pagos, reservas ni cálculo de despacho.
+No hay API, autenticación real ni recolección automática ejecutándose. El esquema de PostgreSQL y su carga de ejemplo están listos, pero la aplicación todavía no los usa. La administración se habilita con «Entrar a la demostración» y no representa una barrera de seguridad. Las URLs de ofertas llevan a la portada de cada tienda y no a una oferta comercial real. No hay pagos, reservas ni cálculo de despacho.
 
 ## Organización y colaboración
 
@@ -67,14 +67,16 @@ No hay API, PostgreSQL, autenticación real ni recolección automática ejecutá
 - `Software`: raíz de npm workspaces, con `compose.yaml` y un único `package-lock.json`.
   - `Software/web`: frontend React, sus pruebas y su configuración de Vite, TypeScript y Nginx.
   - `Software/shared`: tipos, reglas de dominio, validación y datos de ejemplo, sin React ni navegador. Véase [cómo se consume](Arquitectura.md#paquetes).
+  - `Software/db`: migraciones SQL, carga de los datos de ejemplo y sus pruebas. Véase [cómo usarla](Base-de-datos.md).
 - `Entregas`: material académico local, excluido de Git.
-- `.github/workflows/checks.yml`: pruebas, compilación, validación de Compose y construcción de imagen en cada pull request y actualización de `main`.
+- `.github/workflows/checks.yml`: pruebas del frontend y de la base de datos, compilación, validación de Compose y construcción de imagen en cada pull request y actualización de `main`.
 
 Se adopta GitHub Flow: ramas breves `feat/...`, `fix/...` o `docs/...`, pull request y revisión de otro integrante antes de integrar a `main`. Los títulos de commit siguen la plantilla existente: `<tipo>: <asunto>`, máximo 50 caracteres; el cuerpo explica qué cambió y por qué. La protección de `main` y las revisiones requeridas deben configurarse en el remoto cuando comience la colaboración.
 
 ## Referencias internas
 
 - [Arquitectura y modelo previsto](Arquitectura.md).
+- [Base de datos: comandos, tablas y migraciones](Base-de-datos.md).
 - [Reglas, diseño y validación](Diseno-y-validacion.md).
 - [Auditoría técnica de interfaz del 6 de noviembre de 2026](Auditoria-interfaz-2026-11-06.md).
 - [Colores, tokens y contraste del 7 de noviembre de 2026](Color-y-contraste-2026-11-07.md).
