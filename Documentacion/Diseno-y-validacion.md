@@ -44,12 +44,12 @@ Los archivos `domain.test.ts`, `history.test.tsx` y `app.test.tsx` de `src/test/
 - Subtotales, cantidades, duplicación de adiciones y retirada de una oferta guardada.
 - Ofertas rechazadas, bajas de tienda y tiendas que dejan de vender online: dejan de publicarse y conservan su historial.
 - Cambios del operador rechazados con su motivo, y coincidencia entre lo que aceptan los formularios y lo que se puede volver a leer.
-- Persistencia, almacenamiento dañado, cambios administrativos y restablecimiento.
+- Persistencia, lista guardada por la versión anterior, almacenamiento dañado, cambios administrativos y restablecimiento.
 - Recorrido de usuario desde búsqueda hasta cotización persistida; creación, edición y eliminación de sucursales.
 - Aviso visible en catálogo, detalle, tiendas, cotización, administración y ruta inexistente.
 - Verificación explícita de asociaciones y errores limitados a la vista administrativa.
 
-Resultado confirmado el 6 de noviembre de 2026: **37 pruebas aprobadas** y **compilación de producción correcta**. El 24 de diciembre de 2026, con las ampliaciones descritas, son **120 pruebas aprobadas** y la compilación sigue siendo correcta. Este resultado no equivale a una auditoría integral de accesibilidad o de seguridad.
+Resultado confirmado el 6 de noviembre de 2026: **37 pruebas aprobadas** y **compilación de producción correcta**. El 25 de diciembre de 2026, con las ampliaciones descritas, son **123 pruebas aprobadas** y la compilación sigue siendo correcta. Este resultado no equivale a una auditoría integral de accesibilidad o de seguridad.
 
 También se construyó y arrancó la imagen con `docker compose up --build -d`. La comprobación `/health` devolvió HTTP 200 y `ok`; una ruta interna de producto devolvió HTTP 200 y el documento de la aplicación mediante el fallback de Nginx.
 

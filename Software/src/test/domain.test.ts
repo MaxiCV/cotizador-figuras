@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSeedData } from '../data/seed';
 import { adminOffers, findPublishedOffer, hiddenReason, publishableOffers, visibleProducts } from '../domain/publication';
 import { addOffer, computeQuote, normalizeQuote, quantityOf, removeOffer, setQuantity } from '../domain/quote';
@@ -326,6 +326,30 @@ describe('Persistencia', () => {
     corrupt(data);
     saveSlice('catalog', data);
     expect(loadState()).toEqual(createInitialState());
+  });
+  describe('lista guardada por la versión anterior', () => {
+    const legacyKey = 'cotizador-figuras-chile:v1';
+    const quote = [{ offerId: 'o01', quantity: 3 }];
+    beforeEach(() => localStorage.setItem(legacyKey, JSON.stringify({ data: createSeedData(), quote, operator: true })));
+
+    it('pasa a su clave y desaparece la antigua, sin traer el catálogo ni la sesión', () => {
+      expect(loadState()).toEqual({ ...createInitialState(), quote });
+      expect(localStorage.getItem(legacyKey)).toBeNull();
+      expect(loadState().quote).toEqual(quote);
+    });
+    it('no reemplaza una lista más reciente', () => {
+      const newer = [{ offerId: 'o29', quantity: 1 }];
+      saveSlice('quote', newer);
+      expect(loadState().quote).toEqual(newer);
+      expect(localStorage.getItem(legacyKey)).toBeNull();
+    });
+    it('espera a otra carga si todavía no se puede guardar en su clave', () => {
+      const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new DOMException('Lleno', 'QuotaExceededError'); });
+      loadState();
+      expect(localStorage.getItem(legacyKey)).not.toBeNull();
+      write.mockRestore();
+      expect(loadState().quote).toEqual(quote);
+    });
   });
   it('informa si el navegador no permite guardar y arranca aunque no permita leer', () => {
     const blocked = () => { throw new DOMException('Bloqueado', 'SecurityError'); };
