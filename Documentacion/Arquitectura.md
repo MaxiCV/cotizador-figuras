@@ -38,9 +38,10 @@ erDiagram
     TIENDA ||--o{ SUCURSAL : tiene
     TIENDA ||--o{ OFERTA : publica
     SUCURSAL o|--o{ OFERTA : ambito_fisico
-    PRODUCTO ||--o{ OFERTA : variante_asociada
+    PRODUCTO o|--o{ OFERTA : variante_asociada
     OFERTA ||--o{ OBSERVACION_PRECIO : conserva
     TIENDA ||--o{ EJECUCION_RECOLECCION : registra
+    OPERADOR ||--o{ SESION : inicia
 ```
 
 | Entidad | Campos principales y reglas |
@@ -48,30 +49,171 @@ erDiagram
 | Producto | Identificador, nombre, línea, tipo, marca, franquicia, modelo, escala y edición. Cada variante tiene un identificador distinto. |
 | Tienda | Identificador, nombre, tipo especializada/multitienda, sitio web, descripción y venta online. |
 | Sucursal | Identificador, tienda, nombre, dirección, comuna, región y horario. Su tienda no cambia al editar. |
-| Oferta | Identificador, producto asociado, tienda, sucursal opcional, título original, precio entero CLP, URL, fecha, disponibilidad, estado de asociación, vendedor y envío informativo. |
+| Oferta | Identificador, fuente, identificador de la publicación en la tienda, producto asociado (opcional mientras no esté confirmada), tienda, sucursal opcional, título original, precio entero CLP, URL, fecha, disponibilidad, estado de asociación, vendedor, envío informativo y motivo de ocultamiento calculado. |
 | Observación de precio | Oferta, fecha y precio positivo. No se elimina al ocultar una oferta. |
-| Ejecución de recolección | Tienda, inicio, término, estado, ofertas leídas, errores y mensaje para el operador. |
+| Ejecución de recolección | Identificador que genera el recolector, fuente, tienda, inicio, término, estado, ofertas leídas, errores y mensaje para el operador. |
+| Operador y sesión | Nombre de usuario y hash de la contraseña; la sesión guarda su operador y su vencimiento. |
 | Ítem de cotización | Oferta y cantidad. Se guarda en el navegador; no es una orden ni una reserva. |
 
 `branchId = null` identifica una oferta online. Una oferta física debe apuntar a una sucursal de su misma tienda. Si una tienda deja de vender online, sus ofertas online dejan de publicarse y conservan su historial; las de sus sucursales no cambian. En SQL, usar claves foráneas y una relación compuesta sucursal/tienda para garantizar esa pertenencia. Los precios se almacenarán como enteros positivos; `null` en la oferta representa ausencia de datos actuales y no un precio cero. Fechas en `timestamptz`, presentación en `America/Santiago`.
 
-Las ofertas marketplace deben diferenciar vendedor y publicación de origen; dos vendedores no comparten automáticamente precio, stock o historial. En la integración real, la clave de origen incluirá fuente, identificador de publicación, vendedor y ámbito. La eliminación futura de tiendas/sucursales será lógica para preservar relaciones históricas. En el prototipo sus ofertas quedan conservadas pero no publicables.
+Las ofertas marketplace deben diferenciar vendedor y publicación de origen; dos vendedores no comparten automáticamente precio, stock o historial. La clave de origen de una oferta es única y reúne cuatro datos: fuente (`source`, el sitio que lee un adaptador), identificador de la publicación (`publicationId`), vendedor y ámbito (`branchId`). Como vendedor y sucursal pueden ser `null`, la restricción usará `UNIQUE NULLS NOT DISTINCT`, disponible desde PostgreSQL 15; sin ella, dos ofertas online sin vendedor no se considerarían repetidas. Una tienda puede tener varias fuentes y cada fuente pertenece a una sola tienda. Los datos de ejemplo no traen estos campos: al cargarlos, `source` será el identificador de la tienda y `publicationId`, el de la oferta.
+
+Una publicación sin producto candidato queda pendiente con `productId = null`. Una restricción impide confirmar una oferta sin producto, por lo que nunca se publica y la regla actual no cambia. En `GET /api/v1/offers?ids=…` responde igual que un identificador desconocido. En `Software/src/types.ts`, `productId` pasará a admitir `null` cuando se conecte la API.
+
+La eliminación futura de tiendas/sucursales será lógica para preservar relaciones históricas. En el prototipo sus ofertas quedan conservadas pero no publicables.
 
 ## API prevista, aún no implementada
 
 | Operación | Contrato mínimo |
 | --- | --- |
-| `GET /api/v1/products` | Búsqueda, tipo, marca, franquicia, tienda, límites de precio y orden; solo productos con ofertas publicables. |
-| `GET /api/v1/products/:id` | Características de una variante. |
+| `GET /api/v1/products` | Búsqueda, tipo, marca, franquicia, tienda, límites de precio, orden y página; solo productos con ofertas publicables. Incluye el resumen de cada tarjeta, el total y las opciones de los filtros. Véase [el detalle](#buscar-en-el-catálogo). |
+| `GET /api/v1/products/:id` | Características de una variante, aunque hoy no tenga ofertas publicables. |
 | `GET /api/v1/products/:id/offers` | Ofertas publicables por precio, con vendedor, ámbito y fecha de observación. |
 | `GET /api/v1/offers?ids=…` | Resuelve las ofertas guardadas en una cotización: una respuesta por identificador, publicada o no disponible. Véase [el detalle](#resolver-una-cotización-guardada). |
 | `GET /api/v1/offers/:id/history` | Observaciones ordenadas de una oferta, con su fecha y hora; acceso administrativo para ofertas ocultas. El frontend las agrupa por día calendario. |
 | `GET /api/v1/stores` y `GET /api/v1/stores/:id/branches` | Directorio y sucursales, sin inferir inventario. |
-| `/api/v1/admin/stores` y `/api/v1/admin/branches` | Alta, edición y baja lógica; acceso exclusivo del operador. |
-| `/api/v1/admin/matches` y `/api/v1/admin/collection-runs` | Revisión de asociaciones y seguimiento de ejecuciones. |
-| `POST /api/v1/internal/observations` | Ingesta idempotente del recolector; validación y persistencia transaccional. |
+| `POST`, `GET` y `DELETE /api/v1/session` | Inicio de sesión del operador, consulta de la sesión actual y cierre. Véase [el detalle](#sesión-del-operador). |
+| `GET /api/v1/admin/summary` | Conteos del encabezado de administración. |
+| `GET` y `POST /api/v1/admin/stores`; `PUT` y `DELETE /api/v1/admin/stores/:id` | Lista, alta, edición y baja lógica de tiendas; acceso exclusivo del operador. Véase [el detalle](#tiendas-sucursales-y-productos). |
+| `GET` y `POST /api/v1/admin/branches`; `PUT` y `DELETE /api/v1/admin/branches/:id` | Lo mismo para las sucursales de todas las tiendas. |
+| `GET` y `POST /api/v1/admin/products`; `PUT /api/v1/admin/products/:id` | Lista de todos los productos, publicados o no, alta y edición. Sin baja: un producto sin ofertas publicables ya queda oculto. |
+| `GET /api/v1/admin/offers` | Todas las ofertas, también las ocultas, con su motivo. Véase [el detalle](#ofertas-y-asociaciones-del-operador). |
+| `GET /api/v1/admin/matches` y `PUT /api/v1/admin/matches/:offerId` | Asociaciones pendientes; confirmar o rechazar una. |
+| `GET /api/v1/admin/collection-runs` | Seguimiento de ejecuciones, de la más reciente a la más antigua. |
+| `POST /api/v1/internal/observations` | Ingesta idempotente del recolector; validación y persistencia transaccional. Véase [el detalle](#registrar-una-recolección). |
+| `GET /api/v1/internal/catalog?source=…` | Lo que el recolector necesita leer: productos para proponer una asociación y publicaciones ya conocidas de una fuente. |
 
-El control de permisos se realizará en el backend con guards, nunca mediante el indicador local `operator`. Autenticación y manejo de sesiones serán parte de la etapa de backend. [Autorización en NestJS](https://docs.nestjs.com/security/authorization).
+El control de permisos se realizará en el backend con guards, nunca mediante el indicador local `operator`. Las rutas `/admin` exigen la sesión del operador y las rutas `/internal`, la credencial del recolector; ninguna de las dos sirve para las rutas de la otra. [Autorización en NestJS](https://docs.nestjs.com/security/authorization).
+
+### Convenciones
+
+- JSON en UTF-8 con los nombres de campo de `Software/src/types.ts`. Un dato opcional ausente se envía como `null`. Las fechas son ISO 8601 en UTC y los precios, enteros en CLP.
+- Los identificadores son texto opaco de hasta 64 caracteres: minúsculas, dígitos y guiones. Los crea la API (`tienda-…`, `sucursal-…`, `producto-…`, `oferta-…`, con un UUID) y los de ejemplo se conservan.
+- Las listas van dentro de un objeto, con el nombre del recurso: `{ "stores": […] }`. Las de `products`, `admin/products`, `admin/offers`, `admin/matches` y `admin/collection-runs` están paginadas: reciben `page`, desde 1, y `pageSize`, y agregan `page`, `pageSize` y `total`. Tamaño propuesto: 24, con un máximo de 100 (por confirmar). Una página posterior a la última responde 200 con la lista vacía y el total correcto.
+- Toda lista paginada tiene un orden completo, con un desempate fijo, para que un elemento no se repita ni falte entre páginas. Salvo que se indique otro, es el orden en que se crearon los elementos.
+- Un alta responde 201 y una edición 200, ambas con el recurso guardado. Una baja o un cierre de sesión responden 204, sin cuerpo.
+- `PUT` recibe todos los campos editables, como los envían los formularios. Si dos operadores editan lo mismo, queda la última escritura (por confirmar).
+
+### Errores
+
+Todas las operaciones usan el mismo formato. `code` es estable y sirve para decidir en el código; `message` es un texto en español que la pantalla muestra tal cual, como hoy muestra el motivo que devuelve `checkEdit`.
+
+```json
+{
+  "error": {
+    "code": "sucursal-cambia-tienda",
+    "message": "Una sucursal no puede cambiar de tienda."
+  }
+}
+```
+
+| HTTP | `code` | Cuándo | Motivo equivalente en el prototipo |
+| --- | --- | --- | --- |
+| 400 | `solicitud-invalida` | JSON o parámetro mal formado, como `page=0` o `minPrice=abc`. | No aplica |
+| 400 | `datos-invalidos` | El contenido no cumple las reglas del recurso. | Los de `validateStore` y `validateBranch`, por ejemplo «Completa el nombre y la descripción.» |
+| 401 | `sesion-requerida` | Falta la sesión del operador o venció. | «Entra a la demostración para modificar el catálogo.», que pasa a ser «Inicia sesión para continuar.» |
+| 401 | `credenciales-invalidas` | Usuario o contraseña incorrectos, sin decir cuál. | No aplica |
+| 401 | `servicio-no-autorizado` | Falta la credencial del recolector o no es válida. | No aplica |
+| 403 | `origen-no-permitido` | Una escritura con sesión llega desde otro origen web. | No aplica |
+| 404 | `no-encontrado` | No existe lo que identifica la ruta, o está dado de baja. | «Esa tienda ya no está registrada.», «Esa sucursal ya no está registrada.» y «Esa oferta ya no está en el catálogo.» |
+| 409 | `referencia-inexistente` | El cuerpo menciona algo que no existe o está dado de baja. | «La tienda de esta sucursal ya no está registrada.» y «Ese producto ya no está en el catálogo.» |
+| 409 | `sucursal-cambia-tienda` | Se edita una sucursal con otra tienda. | «Una sucursal no puede cambiar de tienda.» |
+| 409 | `producto-duplicado` | Ya existe esa variante. | No aplica |
+| 409 | `ejecucion-distinta` | Se repite `runId` con otro contenido. | No aplica |
+| 409 | `fuente-de-otra-tienda` | La fuente ya registró ejecuciones de otra tienda. | No aplica |
+| 413 | `cuerpo-demasiado-grande` | El cuerpo supera el límite de la ruta. | No aplica |
+| 429 | `demasiados-intentos` | Demasiados inicios de sesión fallidos. | No aplica |
+| 500 | `error-interno` | Falla no prevista. El detalle queda en el registro del servidor. | No aplica |
+| 503 | `servicio-no-disponible` | La base de datos no responde. | No aplica |
+
+Los permisos se comprueban primero, luego los datos, después que exista lo que indica la ruta y al final los conflictos. Una ruta pública nunca revela un motivo de ocultamiento ni un error de recolección: una oferta oculta y una desconocida responden igual.
+
+### Buscar en el catálogo
+
+`GET /api/v1/products?q=rx-78-2&sort=precio-asc` responde:
+
+```json
+{
+  "products": [
+    {
+      "id": "gundam-hg-rx-78-2-revive",
+      "name": "HG 1/144 RX-78-2 Gundam (Revive)",
+      "line": "Gundam",
+      "brand": "Bandai Spirits",
+      "franchise": "Mobile Suit Gundam",
+      "lowestPrice": 17990,
+      "offerCount": 2,
+      "storeCount": 2
+    },
+    {
+      "id": "gundam-rg-rx-78-2-v2",
+      "name": "RG 1/144 RX-78-2 Gundam Ver. 2.0",
+      "line": "Gundam",
+      "brand": "Bandai Spirits",
+      "franchise": "Mobile Suit Gundam",
+      "lowestPrice": 33990,
+      "offerCount": 3,
+      "storeCount": 2
+    }
+  ],
+  "page": 1,
+  "pageSize": 24,
+  "total": 2,
+  "filters": {
+    "types": ["Figura de acción", "Figura de colección", "Figura de vinilo", "Model kit", "Set de construcción"],
+    "brands": ["Bandai Spirits", "Funko", "Good Smile Company", "Hasbro", "LEGO"],
+    "franchises": [
+      "Dragon Ball Super",
+      "Frieren",
+      "Jujutsu Kaisen",
+      "Marvel",
+      "Mobile Suit Gundam",
+      "Mobile Suit Gundam: Iron-Blooded Orphans",
+      "Star Wars",
+      "Super Mario",
+      "Transformers"
+    ],
+    "stores": [
+      { "id": "mirax", "name": "Mirax" },
+      { "id": "weplay", "name": "WePlay" },
+      { "id": "falabella", "name": "Falabella" },
+      { "id": "paris", "name": "Paris" }
+    ]
+  }
+}
+```
+
+Las reglas son las de `Software/src/domain/filters.ts`:
+
+| Parámetro | Regla |
+| --- | --- |
+| `q` | Separa el texto por espacios y exige todos los términos, en cualquier orden. Cada uno puede ser parte de una palabra del nombre, marca, franquicia, modelo, línea, edición o escala. No distingue mayúsculas ni tildes. |
+| `type`, `brand`, `franchise` | Valor exacto. |
+| `store` | Identificador de la tienda. Deja solo sus ofertas: `lowestPrice`, `offerCount`, `storeCount`, los límites de precio y el orden se calculan con ellas. |
+| `minPrice`, `maxPrice` | Enteros desde 0, ambos inclusive, comparados con `lowestPrice`. Si el mínimo supera al máximo, no hay resultados. |
+| `sort` | `relevancia` (predeterminado), `precio-asc`, `precio-desc` o `nombre`, en orden alfabético español. |
+
+- Los filtros se combinan: un producto debe cumplirlos todos. `total` cuenta los resultados de todas las páginas.
+- `relevancia` es hoy el orden del catálogo, sin puntaje por coincidencia. La base necesita guardar ese orden, que también desempata los demás.
+- `filters` se calcula sobre todo el catálogo, sin aplicar la búsqueda ni los filtros. Tipos, marcas y franquicias salen de los productos con ofertas publicables, en orden alfabético; `stores` trae todas las tiendas activas.
+- Un tipo, marca, franquicia o tienda que ya no es una opción se ignora, como hace `dropUnknownFilters` con los enlaces antiguos. Un número o un orden mal formado responde 400; el frontend ya los corrige al leer su propia URL.
+- La URL del navegador conserva sus parámetros en español (`tipo`, `marca`, `orden`) y el frontend los traduce. Al cambiar la búsqueda, un filtro o el orden, vuelve a la página 1.
+- Para buscar igual en SQL, cada producto guarda su texto ya normalizado con la misma función `normalize`. Los caracteres `%` y `_` de la búsqueda se tratan como texto.
+
+La ficha usa tres operaciones más. `GET /api/v1/products/:id` devuelve el producto completo y responde 404 solo si no existe: así funcionan los enlaces de una cotización con ofertas retiradas. `GET /api/v1/products/:id/offers` devuelve `{ "offers": […] }`, vacía si ninguna es publicable; cada oferta trae los campos del ejemplo siguiente salvo `status` y `product`. `GET /api/v1/offers/:id/history` devuelve las observaciones de la más antigua a la más reciente:
+
+```json
+{
+  "offerId": "o13",
+  "observations": [
+    { "observedAt": "2026-10-27T12:12:00Z", "price": 34990 },
+    { "observedAt": "2026-11-03T12:12:00Z", "price": 33990 }
+  ]
+}
+```
+
+El ejemplo muestra las dos últimas. Sin sesión de operador, el historial de una oferta oculta responde 404.
 
 ### Resolver una cotización guardada
 
@@ -109,6 +251,268 @@ La lista vive en el navegador y solo contiene identificadores y cantidades. Al a
 - `product` y `store` permiten nombrar la línea retirada y volver a la ficha. Son `null` si la API no conoce la oferta.
 - Responde 200 aunque ninguna oferta siga publicada. Responde 400 si falta `ids`, si algún identificador está mal formado o si se superan 100 por petición (límite propuesto).
 - Es una lectura: la API no recibe cantidades ni guarda cotizaciones. El frontend calcula subtotales y total, sin despacho.
+### Sesión del operador
+
+`POST /api/v1/session` recibe las credenciales y `GET /api/v1/session` consulta la sesión actual. Las dos responden 200 con el mismo cuerpo:
+
+```json
+{ "username": "operador", "password": "contraseña-de-ejemplo" }
+```
+
+```json
+{
+  "operator": { "username": "operador" },
+  "expiresAt": "2026-11-03T20:00:00Z"
+}
+```
+
+- Sin sesión, o si venció, `GET` responde 200 con `operator` y `expiresAt` en `null`: es la respuesta que decide si se muestra el acceso o el panel, no un error.
+- `DELETE /api/v1/session` responde 204 aunque no haya sesión.
+- La sesión se guarda en PostgreSQL y el navegador recibe solo un identificador aleatorio en una cookie `HttpOnly`, `SameSite=Strict`, con `Path=/api/v1` y `Secure` fuera del entorno local. No se guarda nada en `localStorage`. Cerrar la sesión la invalida en el servidor.
+- Duración propuesta: 8 horas desde el inicio, sin renovación automática (por confirmar).
+- Límite propuesto: cinco intentos fallidos por usuario y dirección IP en 15 minutos (por confirmar).
+- Las escrituras con sesión comprueban además el encabezado `Origin`.
+- Las cuentas se crean con un comando del servidor, que guarda solo el hash de la contraseña. La API no ofrece registro ni recuperación, y hay un único rol (por confirmar).
+
+### Tiendas, sucursales y productos
+
+Los cuerpos de `POST` y `PUT` tienen los campos de los formularios, sin `id`:
+
+| Recurso | Campos y límites |
+| --- | --- |
+| Tienda | `name` (80 caracteres), `kind`, `website` (URL completa, http o https), `description` (300) y `sellsOnline`. |
+| Sucursal | `storeId`, `name` (80), `address` (160), `commune` (80), `region` (80) y `hours` (160). |
+| Producto | `name` (160), `line`, `type`, `brand` (80), `franchise` (80), `model` (80), `scale` (80, opcional), `edition` (80, opcional) y `description` (300). Límites por confirmar. |
+
+- Se quitan los espacios sobrantes y se aplican las reglas de `validateStore` y `validateBranch`. Todo campo no opcional es obligatorio.
+- Crear y editar son operaciones distintas: editar una tienda que ya se dio de baja responde 404 en vez de crearla de nuevo.
+- `GET /api/v1/admin/stores` y `GET /api/v1/admin/branches` traen solo lo vigente. Las sucursales incluyen `store`, con `id` y `name`.
+- Dar de baja una tienda da de baja también sus sucursales. Sus ofertas dejan de publicarse y conservan el historial. No hay operación para revertir una baja.
+
+Un producto creado por el operador no aparece en el catálogo hasta que tenga una oferta publicable. Este es el cuerpo con que se crearía la variante Flocked de Grogu:
+
+```json
+{
+  "name": "Funko Pop! Star Wars Grogu (Flocked)",
+  "line": "Funko",
+  "type": "Figura de vinilo",
+  "brand": "Funko",
+  "franchise": "Star Wars",
+  "model": "Pop! Grogu",
+  "scale": null,
+  "edition": "Flocked (edición especial)",
+  "description": "Variante con textura aterciopelada."
+}
+```
+
+- `line` y `type` aceptan solo los valores de `PRODUCT_LINES` y `PRODUCT_TYPES`. Ampliar esas listas es un cambio de código (por confirmar cuando se conozcan las fuentes).
+- Hay duplicado si coinciden nombre, marca, franquicia, modelo, escala y edición, sin distinguir mayúsculas ni tildes (por confirmar). El nombre participa porque dos Nendoroid de una misma franquicia pueden compartir lo demás.
+- Editar sirve para corregir datos de la misma variante. Otra escala o edición es un producto nuevo.
+- `GET /api/v1/admin/products` acepta `q`, con las reglas del catálogo, y agrega a cada producto `publishedOfferCount`. Sirve para elegir el producto de una asociación, incluso uno oculto como `tf-mp-megatron`.
+
+`GET /api/v1/admin/summary` alimenta el encabezado del panel. Con los datos de ejemplo:
+
+```json
+{
+  "stores": 4,
+  "branches": 8,
+  "products": { "published": 14, "total": 15 },
+  "pendingMatches": 2
+}
+```
+
+### Ofertas y asociaciones del operador
+
+`GET /api/v1/admin/offers` lista las 44 ofertas del ejemplo. Admite los filtros opcionales `store` y `hiddenReason`, para encontrar una oferta cuando haya varias páginas. `GET /api/v1/admin/offers?hiddenReason=sin-datos&pageSize=1` responde:
+
+```json
+{
+  "offers": [
+    {
+      "id": "o04",
+      "product": { "id": "lego-halcon-milenario-75257", "name": "LEGO Star Wars Halcón Milenario 75257" },
+      "store": { "id": "weplay", "name": "WePlay", "active": true },
+      "branch": null,
+      "source": "weplay",
+      "publicationId": "o04",
+      "sourceTitle": "LEGO Star Wars Halcón Milenario 75257",
+      "price": null,
+      "availability": "unknown",
+      "seller": null,
+      "shippingInfo": "Retiro en tienda y despacho con costo variable, según informa la tienda.",
+      "url": "https://www.weplay.cl",
+      "observedAt": "2026-10-20T12:25:00Z",
+      "matchStatus": "confirmed",
+      "hiddenReason": "sin-datos"
+    }
+  ],
+  "page": 1,
+  "pageSize": 1,
+  "total": 3
+}
+```
+
+- `hiddenReason` es `null` si la oferta está publicada. Si no, es el primer motivo que se cumple, en este orden: `asociacion-pendiente`, `asociacion-rechazada`, `tienda-inexistente`, `sucursal-inexistente`, `sin-venta-online`, `sin-datos` y `agotado`. El frontend conserva los textos de cada motivo.
+- `active` es `false` si la tienda o la sucursal se dio de baja. Como la baja es lógica, el operador sigue viendo su nombre. En una oferta física, `branch` trae `id`, `name`, `commune` y `active`.
+- El historial se pide aparte, al abrir una oferta, con `GET /api/v1/offers/:id/history`.
+
+`GET /api/v1/admin/matches` devuelve en `offers`, con el mismo formato, solo las pendientes: `o17` y `o34` en el ejemplo. `product` es la sugerencia del recolector, o `null` si no hay candidato. Para confirmar `o17` se envía `PUT /api/v1/admin/matches/o17`:
+
+```json
+{ "status": "confirmed", "productId": "gundam-hg-rx-78-2-revive" }
+```
+
+- Para rechazar se envía solo `{ "status": "rejected" }`. La oferta se conserva oculta, con su sugerencia.
+- La respuesta es la oferta actualizada. Confirmar no garantiza que se publique: si está agotada, trae `hiddenReason: "agotado"`.
+- Se puede volver a decidir sobre una oferta ya revisada, para corregir un error. Repetir la misma decisión no cambia nada.
+- La casilla «Verifiqué marca, modelo, escala y edición» sigue siendo una comprobación de la pantalla y no viaja a la API.
+
+`GET /api/v1/admin/collection-runs` devuelve en `runs` los campos de `CollectionRun`, con `store` (`id`, `name` y `active`) en lugar de `storeId`. Es el mismo formato que responde la ingesta.
+
+### Registrar una recolección
+
+El recolector envía una petición por ejecución y fuente, al terminar. Este ejemplo corresponde a la ejecución `r03` y muestra dos de sus nueve publicaciones:
+
+```json
+{
+  "runId": "r03",
+  "source": "falabella",
+  "storeId": "falabella",
+  "startedAt": "2026-11-03T12:30:00Z",
+  "finishedAt": "2026-11-03T12:40:00Z",
+  "status": "ok",
+  "errors": 0,
+  "message": "Recolección completa. 1 asociación ambigua enviada a revisión.",
+  "items": [
+    {
+      "publicationId": "o02",
+      "seller": "Falabella",
+      "branchId": null,
+      "observedAt": "2026-11-03T12:40:00Z",
+      "sourceTitle": "LEGO Star Wars Halcón Milenario 75257",
+      "price": 159990,
+      "availability": "in_stock",
+      "url": "https://www.falabella.com/falabella-cl",
+      "shippingInfo": "Despacho a domicilio y retiro en tienda, según informa la tienda.",
+      "match": { "status": "confirmed", "productId": "lego-halcon-milenario-75257" }
+    },
+    {
+      "publicationId": "o17",
+      "seller": "Hobby Import Ltda. (vendedor ficticio)",
+      "branchId": null,
+      "observedAt": "2026-11-03T12:40:00Z",
+      "sourceTitle": "Gundam RX-78-2 1/144 Bandai Model Kit",
+      "price": 21990,
+      "availability": "in_stock",
+      "url": "https://www.falabella.com/falabella-cl",
+      "shippingInfo": "Despacho a domicilio y retiro en tienda, según informa la tienda.",
+      "match": { "status": "pending", "productId": "gundam-hg-rx-78-2-revive" }
+    }
+  ]
+}
+```
+
+La respuesta es la ejecución tal como la verá el operador. `offersRead` lo calcula la API: es la cantidad de elementos de `items`.
+
+```json
+{
+  "id": "r03",
+  "store": { "id": "falabella", "name": "Falabella", "active": true },
+  "startedAt": "2026-11-03T12:30:00Z",
+  "finishedAt": "2026-11-03T12:40:00Z",
+  "status": "ok",
+  "offersRead": 9,
+  "errors": 0,
+  "message": "Recolección completa. 1 asociación ambigua enviada a revisión."
+}
+```
+
+**Autenticación.** El recolector envía `Authorization: Bearer <credencial>`. Es un secreto propio, distinto de la sesión del operador, que `api` y `collector` reciben por variable de entorno y que no se guarda en Git. Nginx no publica `/api/v1/internal`: esas rutas solo se alcanzan desde la red de Compose.
+
+**Resultado de la ejecución.** `ok` exige `errors: 0`; `parcial`, al menos un error. `fallida` exige al menos un error e `items` vacío: registra la ejecución y no modifica ninguna oferta. Así se informa, por ejemplo, el tiempo de espera agotado de Paris en `r04`.
+
+**Qué hace cada elemento.**
+
+- La clave de origen `source`, `publicationId`, `seller` y `branchId` identifica la oferta. Si no existe, se crea; si existe, se actualizan sus datos.
+- Un precio válido agrega una observación al historial, también si la oferta está agotada o pendiente de revisión.
+- `price: null` significa que la fuente respondió bien, pero sin datos del producto. Solo exige la clave y `observedAt`. La oferta queda sin precio y con disponibilidad `unknown`, y conserva sus demás datos y la fecha de su última observación válida. Si la publicación no era conocida, no se crea.
+- Una oferta conocida que no viene en `items` no cambia: la omisión no demuestra que haya desaparecido.
+- `match` se aplica a ofertas nuevas o aún pendientes. `confirmed` exige `productId`; `pending` admite `null`. Una decisión del operador nunca se reemplaza, aunque cambie el título de la publicación (por confirmar si ese cambio debe volver a revisión).
+
+**Validación.** Todo se guarda en una transacción: si un elemento no es válido, no se guarda nada y `message` indica cuál fue. Se rechazan claves repetidas dentro de la petición, observaciones fuera del intervalo de la ejecución y fechas futuras. Una sucursal debe pertenecer a la tienda. Una tienda o sucursal dada de baja se acepta: sus ofertas siguen ocultas y conservan el historial. Límites propuestos: 1.000 elementos y 2 MB (por confirmar).
+
+**Idempotencia.** `runId` lo genera el recolector y se conserva en los reintentos. La primera vez responde 201. Si se repite con el mismo contenido, responde 200 con la misma ejecución y no cambia nada; con otro contenido, responde 409. Además, una oferta no puede tener dos observaciones con la misma fecha y hora. La API procesa de a una las ejecuciones de una fuente. Si llega una con `startedAt` anterior al de la última aplicada, la registra y agrega sus observaciones, pero no modifica las ofertas. El recolector reintenta ante un error de red, 500 o 503, y no ante 400 o 409.
+
+**Lectura previa.** `GET /api/v1/internal/catalog?source=falabella` responde `products`, con todos los productos completos, y `publications`, con `publicationId`, `seller`, `branchId` y `url` de las ofertas conocidas de esa fuente. Con lo primero el recolector propone asociaciones; con lo segundo sabe qué publicaciones volver a consultar. Usa la misma credencial (operación por confirmar).
+
+### Dónde se evalúa la publicación
+
+La regla se evalúa en TypeScript, con la función actual de `Software/src/domain/publication.ts`, y su resultado se guarda con la oferta en `hiddenReason`; `null` significa publicada. SQL filtra, cuenta y pagina con esa columna, sin repetir la regla. La función recibe solo tiendas y sucursales vigentes, por lo que la baja lógica no la modifica.
+
+El resultado se recalcula en la misma transacción que lo afecta:
+
+| Cambio | Ofertas que se recalculan |
+| --- | --- |
+| Ingesta | Las que crea o modifica. |
+| Confirmar o rechazar una asociación | Esa oferta. |
+| Editar o dar de baja una tienda | Todas las de la tienda. |
+| Dar de baja una sucursal | Las de esa sucursal. |
+
+Cada una de esas transacciones bloquea primero la fila de la tienda, para que una ingesta y una edición simultáneas no guarden un resultado basado en datos antiguos. Si cambia la regla, la migración que acompaña al cambio recalcula todas las ofertas.
+
+Alternativa considerada: una vista SQL siempre estaría al día, pero obligaría a mantener la misma regla en SQL y en TypeScript.
+
+### Pantallas y operaciones
+
+Cada pantalla y acción del prototipo tiene su operación. Las rutas omiten `/api/v1`.
+
+| Pantalla | Acción actual | Operación |
+| --- | --- | --- |
+| Todas | Contador de unidades y aviso de ofertas no disponibles | `GET /offers?ids=…`, en grupos de hasta 100; las unidades se suman en el navegador |
+| Todas | Restablecer datos de ejemplo | Ninguna: vacía la lista del navegador. Reponer el catálogo pasa a ser un comando de desarrollo (por confirmar) |
+| Catálogo | Buscar, filtrar, ordenar y limpiar filtros | `GET /products` |
+| Catálogo | Opciones de los filtros, total y datos de las tarjetas | `GET /products`, en la misma respuesta |
+| Ficha | Ver la variante | `GET /products/:id` |
+| Ficha | Comparar ofertas | `GET /products/:id/offers` |
+| Ficha | Ver gráfico y tabla de historial | `GET /offers/:id/history`, una por oferta publicada |
+| Ficha | Agregar a la cotización | Ninguna: guarda el identificador y la cantidad en el navegador |
+| Tiendas | Ver el directorio y filtrar por tipo de tienda | `GET /stores`; el filtro se aplica en el navegador |
+| Tiendas | Ver las sucursales de cada tienda | `GET /stores/:id/branches`, una por tienda |
+| Mi cotización | Ver líneas, subtotales, total y ofertas retiradas | `GET /offers?ids=…`; el cálculo se hace en el navegador |
+| Mi cotización | Cambiar cantidad, quitar y vaciar | Ninguna |
+| Administración | Decidir si se muestra el acceso o el panel | `GET /session` |
+| Administración | Entrar | `POST /session`; el botón actual pasa a ser un formulario |
+| Administración | Salir | `DELETE /session` |
+| Administración | Ver los conteos del encabezado | `GET /admin/summary` |
+| Admin: Tiendas | Listar, crear, editar y eliminar | `GET` y `POST /admin/stores`; `PUT` y `DELETE /admin/stores/:id` |
+| Admin: Sucursales | Listar, crear, editar y eliminar | `GET` y `POST /admin/branches`; `PUT` y `DELETE /admin/branches/:id` |
+| Admin: Sucursales | Elegir la tienda de una sucursal nueva | `GET /admin/stores` |
+| Admin: Asociaciones | Listar las pendientes | `GET /admin/matches` |
+| Admin: Asociaciones | Elegir el producto y ver los datos de la variante | `GET /admin/products` |
+| Admin: Asociaciones | Confirmar o rechazar | `PUT /admin/matches/:offerId` |
+| Admin: Recolecciones | Ver ejecuciones y errores | `GET /admin/collection-runs` |
+| Admin: Ofertas e historial | Listar todas con su estado | `GET /admin/offers` |
+| Admin: Ofertas e historial | Abrir el historial de una oferta | `GET /offers/:id/history`, con sesión |
+
+Operaciones sin pantalla en el prototipo: `POST /admin/products` y `PUT /admin/products/:id`, que necesitan un formulario nuevo, y las dos rutas `/internal`, que usa el recolector. La paginación también requiere controles nuevos en el catálogo y en las listas del operador.
+
+### Decisiones por confirmar
+
+| Tema | Valor propuesto |
+| --- | --- |
+| Tamaño de página | 24, máximo 100 |
+| Identificadores por petición en `GET /offers?ids=…` | 100 |
+| Sesión del operador | 8 horas desde el inicio, sin renovación |
+| Intentos de inicio de sesión | 5 fallidos por usuario y dirección IP en 15 minutos |
+| Cuentas de operador | Creadas por comando; un solo rol y sin recuperación por la API |
+| Ediciones simultáneas | Queda la última escritura |
+| Límites de texto del producto | 160 para el nombre, 300 para la descripción y 80 para el resto |
+| Producto duplicado | Mismos nombre, marca, franquicia, modelo, escala y edición |
+| Líneas y tipos de producto | Listas cerradas en el código |
+| Cambio de título de una publicación ya revisada | Conserva la asociación |
+| Tamaño de la ingesta | 1.000 elementos y 2 MB |
+| Lectura del recolector | `GET /internal/catalog?source=…` |
+| Restablecer datos de ejemplo | Vacía solo la lista; el catálogo se repone con un comando de desarrollo |
 
 ## Flujo previsto de recolección y publicación
 
