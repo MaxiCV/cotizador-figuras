@@ -2,9 +2,28 @@
 
 ## Estado actual y arquitectura objetivo
 
-La versión actual es una SPA React/TypeScript servida por Vite en desarrollo y Nginx en Docker. Los módulos `domain`, `state`, `data`, `pages` y `components` separan reglas de negocio, estado persistido, ejemplos, pantallas y elementos compartidos. Las funciones de publicación y cotización se utilizan tanto en las pantallas como en las pruebas.
+La versión actual es una SPA React/TypeScript servida por Vite en desarrollo y Nginx en Docker. Las funciones de publicación y cotización se utilizan tanto en las pantallas como en las pruebas.
 
 La evolución prevista es un backend modular NestJS, una base PostgreSQL con SQL y un recolector independiente en Node.js/TypeScript. Se conserva una API única para evitar complejidad de microservicios en un equipo de cuatro personas. Separar el recolector permite que una fuente lenta no bloquee las consultas públicas.
+
+### Paquetes
+
+`Software/` es la raíz de npm workspaces. Cada paquete declara su propia versión de TypeScript: el frontend usa la 7 y `@nestjs/cli` 12 depende de la ~6.0.2.
+
+| Paquete | Contenido |
+| --- | --- |
+| `web` | `pages`, `components` y `state`: pantallas, elementos comunes y estado guardado en el navegador. Incluye Vite, Nginx y las pruebas. |
+| `shared` | `types`, `domain`, `validation` y `data`: modelo, reglas de negocio, validación y datos de ejemplo. No contiene React ni usa el navegador. |
+
+La API y el recolector se agregarán como paquetes nuevos en la lista `workspaces` de `Software/package.json`, cada uno con su Dockerfile.
+
+`shared` se consume como TypeScript, sin compilarlo antes: `import { computeQuote } from '@cotizador/shared/domain/quote'`. Vite y Vitest lo procesan como código propio, y Node.js 24 elimina los tipos al cargarlo. Así no hay una copia compilada que pueda quedar desactualizada ni un paso previo a `npm run dev` o `npm test`. A cambio, el paquete debe cumplir tres condiciones, que `npm run build` comprueba:
+
+- Las importaciones internas llevan la extensión `.ts`.
+- Solo se usa sintaxis de tipos que se pueda borrar: sin `enum`, `namespace` ni propiedades declaradas en el constructor.
+- No se usan tipos del DOM.
+
+La API necesita `module` y `moduleResolution` en `nodenext`. Su imagen debe incluir `shared/` como carpeta enlazada por npm: Node.js no elimina tipos en archivos ubicados dentro de `node_modules`.
 
 ## Contexto
 
