@@ -53,7 +53,7 @@ erDiagram
 | Ejecución de recolección | Tienda, inicio, término, estado, ofertas leídas, errores y mensaje para el operador. |
 | Ítem de cotización | Oferta y cantidad. Se guarda en el navegador; no es una orden ni una reserva. |
 
-`branchId = null` identifica una oferta online. Una oferta física debe apuntar a una sucursal de su misma tienda. En SQL, usar claves foráneas y una relación compuesta sucursal/tienda para garantizar esa pertenencia. Los precios se almacenarán como enteros positivos; `null` en la oferta representa ausencia de datos actuales y no un precio cero. Fechas en `timestamptz`, presentación en `America/Santiago`.
+`branchId = null` identifica una oferta online. Una oferta física debe apuntar a una sucursal de su misma tienda. Si una tienda deja de vender online, sus ofertas online dejan de publicarse y conservan su historial; las de sus sucursales no cambian. En SQL, usar claves foráneas y una relación compuesta sucursal/tienda para garantizar esa pertenencia. Los precios se almacenarán como enteros positivos; `null` en la oferta representa ausencia de datos actuales y no un precio cero. Fechas en `timestamptz`, presentación en `America/Santiago`.
 
 Las ofertas marketplace deben diferenciar vendedor y publicación de origen; dos vendedores no comparten automáticamente precio, stock o historial. En la integración real, la clave de origen incluirá fuente, identificador de publicación, vendedor y ámbito. La eliminación futura de tiendas/sucursales será lógica para preservar relaciones históricas. En el prototipo sus ofertas quedan conservadas pero no publicables.
 
@@ -64,13 +64,51 @@ Las ofertas marketplace deben diferenciar vendedor y publicación de origen; dos
 | `GET /api/v1/products` | Búsqueda, tipo, marca, franquicia, tienda, límites de precio y orden; solo productos con ofertas publicables. |
 | `GET /api/v1/products/:id` | Características de una variante. |
 | `GET /api/v1/products/:id/offers` | Ofertas publicables por precio, con vendedor, ámbito y fecha de observación. |
-| `GET /api/v1/offers/:id/history` | Observaciones ordenadas de una oferta; acceso administrativo para ofertas ocultas. |
+| `GET /api/v1/offers?ids=…` | Resuelve las ofertas guardadas en una cotización: una respuesta por identificador, publicada o no disponible. Véase [el detalle](#resolver-una-cotización-guardada). |
+| `GET /api/v1/offers/:id/history` | Observaciones ordenadas de una oferta, con su fecha y hora; acceso administrativo para ofertas ocultas. El frontend las agrupa por día calendario. |
 | `GET /api/v1/stores` y `GET /api/v1/stores/:id/branches` | Directorio y sucursales, sin inferir inventario. |
 | `/api/v1/admin/stores` y `/api/v1/admin/branches` | Alta, edición y baja lógica; acceso exclusivo del operador. |
 | `/api/v1/admin/matches` y `/api/v1/admin/collection-runs` | Revisión de asociaciones y seguimiento de ejecuciones. |
 | `POST /api/v1/internal/observations` | Ingesta idempotente del recolector; validación y persistencia transaccional. |
 
 El control de permisos se realizará en el backend con guards, nunca mediante el indicador local `operator`. Autenticación y manejo de sesiones serán parte de la etapa de backend. [Autorización en NestJS](https://docs.nestjs.com/security/authorization).
+
+### Resolver una cotización guardada
+
+La lista vive en el navegador y solo contiene identificadores y cantidades. Al abrirla, algunas ofertas pueden haberse retirado. `GET /api/v1/offers?ids=o13,o09,o99` responde qué pasó con cada una:
+
+```json
+{
+  "offers": [
+    {
+      "id": "o13",
+      "status": "published",
+      "product": { "id": "gundam-rg-rx-78-2-v2", "name": "RG 1/144 RX-78-2 Gundam Ver. 2.0" },
+      "store": { "id": "mirax", "name": "Mirax", "kind": "especializada" },
+      "branch": { "id": "mirax-santiago", "name": "Sucursal Santiago Centro", "commune": "Santiago" },
+      "price": 33990,
+      "availability": "in_stock",
+      "seller": null,
+      "shippingInfo": "Compra presencial en sucursal.",
+      "url": "https://www.mirax.cl",
+      "observedAt": "2026-11-03T12:12:00Z"
+    },
+    {
+      "id": "o09",
+      "status": "unavailable",
+      "product": { "id": "lego-mighty-bowser-71411", "name": "LEGO Super Mario Mighty Bowser 71411" },
+      "store": { "id": "falabella", "name": "Falabella", "kind": "multitienda" }
+    },
+    { "id": "o99", "status": "unavailable", "product": null, "store": null }
+  ]
+}
+```
+
+- Hay una entrada por identificador, en el orden pedido. Las publicadas traen los mismos datos que `GET /api/v1/products/:id/offers`, además del producto y sin historial.
+- `unavailable` no explica el motivo: es igual para una oferta agotada, sin datos, rechazada, de una tienda o sucursal dada de baja, de una tienda sin venta online o con un identificador desconocido. Los motivos y los errores de recolección quedan en la vista del operador.
+- `product` y `store` permiten nombrar la línea retirada y volver a la ficha. Son `null` si la API no conoce la oferta.
+- Responde 200 aunque ninguna oferta siga publicada. Responde 400 si falta `ids`, si algún identificador está mal formado o si se superan 100 por petición (límite propuesto).
+- Es una lectura: la API no recibe cantidades ni guarda cotizaciones. El frontend calcula subtotales y total, sin despacho.
 
 ## Flujo previsto de recolección y publicación
 
