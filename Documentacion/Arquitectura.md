@@ -66,7 +66,7 @@ Una publicación sin producto candidato queda pendiente con `productId = null`. 
 
 Las líneas y los tipos de producto son registros que edita el operador, no listas fijas del código. Cada producto los referencia por identificador y la API los entrega como `{ "id": "gundam", "name": "Gundam" }`, para que cambiar un nombre no rompa esa relación. Los cinco de cada lista actual se cargan con los datos de ejemplo. En `Software/src/types.ts`, `line` y `type` pasarán a tener esa forma cuando se conecte la API.
 
-La eliminación futura de tiendas/sucursales será lógica para preservar relaciones históricas. En el prototipo sus ofertas quedan conservadas pero no publicables.
+La eliminación futura de tiendas/sucursales será lógica, para preservar relaciones históricas y poder revertirla. En el prototipo sus ofertas quedan conservadas pero no publicables.
 
 ## API prevista, aún no implementada
 
@@ -82,6 +82,7 @@ La eliminación futura de tiendas/sucursales será lógica para preservar relaci
 | `GET /api/v1/admin/summary` | Conteos del encabezado de administración. |
 | `GET` y `POST /api/v1/admin/stores`; `PUT` y `DELETE /api/v1/admin/stores/:id` | Lista, alta, edición y baja lógica de tiendas; acceso exclusivo del operador. Véase [el detalle](#tiendas-sucursales-y-productos). |
 | `GET` y `POST /api/v1/admin/branches`; `PUT` y `DELETE /api/v1/admin/branches/:id` | Lo mismo para las sucursales de todas las tiendas. |
+| `POST /api/v1/admin/stores/:id/restore` y `POST /api/v1/admin/branches/:id/restore` | Revertir la baja de una tienda o de una sucursal. |
 | `GET` y `POST /api/v1/admin/products`; `PUT /api/v1/admin/products/:id` | Lista de todos los productos, publicados o no, alta y edición. Sin baja: un producto sin ofertas publicables ya queda oculto. |
 | `GET` y `POST /api/v1/admin/product-lines`; `PUT` y `DELETE /api/v1/admin/product-lines/:id` | Lista, alta, cambio de nombre y eliminación de líneas de producto. Véase [el detalle](#líneas-y-tipos-de-producto). |
 | `GET` y `POST /api/v1/admin/product-types`; `PUT` y `DELETE /api/v1/admin/product-types/:id` | Lo mismo para los tipos de producto. |
@@ -123,7 +124,7 @@ Todas las operaciones usan el mismo formato. `code` es estable y sirve para deci
 | 401 | `credenciales-invalidas` | Usuario o contraseña incorrectos, sin decir cuál. | No aplica |
 | 401 | `servicio-no-autorizado` | Falta la credencial del recolector o no es válida. | No aplica |
 | 403 | `origen-no-permitido` | Una escritura con sesión llega desde otro origen web. | No aplica |
-| 404 | `no-encontrado` | No existe lo que identifica la ruta, o está dado de baja. | «Esa tienda ya no está registrada.», «Esa sucursal ya no está registrada.» y «Esa oferta ya no está en el catálogo.» |
+| 404 | `no-encontrado` | No existe lo que identifica la ruta, o está dado de baja. Al revertir una baja, solo lo primero. | «Esa tienda ya no está registrada.», «Esa sucursal ya no está registrada.» y «Esa oferta ya no está en el catálogo.» |
 | 409 | `referencia-inexistente` | El cuerpo menciona algo que no existe o está dado de baja. | «La tienda de esta sucursal ya no está registrada.» y «Ese producto ya no está en el catálogo.» |
 | 409 | `sucursal-cambia-tienda` | Se edita una sucursal con otra tienda. | «Una sucursal no puede cambiar de tienda.» |
 | 409 | `producto-duplicado` | Ya existe esa variante. | No aplica |
@@ -303,8 +304,11 @@ Los cuerpos de `POST` y `PUT` tienen los campos de los formularios, sin `id`:
 
 - Se quitan los espacios sobrantes y se aplican las reglas de `validateStore` y `validateBranch`. Todo campo no opcional es obligatorio.
 - Crear y editar son operaciones distintas: editar una tienda que ya se dio de baja responde 404 en vez de crearla de nuevo.
-- `GET /api/v1/admin/stores` y `GET /api/v1/admin/branches` traen solo lo vigente. Las sucursales incluyen `store`, con `id` y `name`.
-- Dar de baja una tienda da de baja también sus sucursales. Sus ofertas dejan de publicarse y conservan el historial. No hay operación para revertir una baja.
+- `GET /api/v1/admin/stores` y `GET /api/v1/admin/branches` traen solo lo vigente. Con `deleted=true` traen solo lo dado de baja y agregan `deletedAt`. Las sucursales incluyen `store`, con `id` y `name`.
+- Dar de baja una tienda da de baja también sus sucursales vigentes, con la misma fecha. Sus ofertas dejan de publicarse y conservan el historial.
+- `POST /api/v1/admin/stores/:id/restore`, sin cuerpo, revierte la baja y responde 200 con la tienda. Recupera también las sucursales que comparten su `deletedAt`, no las que ya estaban dadas de baja. Repetirlo no cambia nada.
+- Crear la tienda otra vez no revierte la baja: su fuente sigue ligada a la tienda original y la recolección responde 409 con `fuente-de-otra-tienda`.
+- Una sucursal se recupera igual, con su propia ruta, pero solo si su tienda está vigente. Si no, responde 409 con `referencia-inexistente`.
 
 Un producto creado por el operador no aparece en el catálogo hasta que tenga una oferta publicable. Este es el cuerpo con que se crearía la variante Flocked de Grogu:
 
@@ -496,8 +500,8 @@ El resultado se recalcula en la misma transacción que lo afecta:
 | --- | --- |
 | Ingesta | Las que crea o modifica. |
 | Confirmar o rechazar una asociación | Esa oferta. |
-| Editar o dar de baja una tienda | Todas las de la tienda. |
-| Dar de baja una sucursal | Las de esa sucursal. |
+| Editar, dar de baja o recuperar una tienda | Todas las de la tienda. |
+| Dar de baja o recuperar una sucursal | Las de esa sucursal. |
 
 Cada una de esas transacciones bloquea primero la fila de la tienda, para que una ingesta y una edición simultáneas no guarden un resultado basado en datos antiguos. Si cambia la regla, la migración que acompaña al cambio recalcula todas las ofertas.
 
@@ -535,7 +539,7 @@ Cada pantalla y acción del prototipo tiene su operación. Las rutas omiten `/ap
 | Admin: Ofertas e historial | Listar todas con su estado | `GET /admin/offers` |
 | Admin: Ofertas e historial | Abrir el historial de una oferta | `GET /offers/:id/history`, con sesión |
 
-Operaciones sin pantalla en el prototipo: crear y editar productos, y administrar líneas y tipos, que necesitan secciones nuevas en el panel; y las dos rutas `/internal`, que usa el recolector. La paginación también requiere controles nuevos en el catálogo y en las listas del operador.
+Operaciones sin pantalla en el prototipo: crear y editar productos, administrar líneas y tipos, y recuperar tiendas y sucursales, que necesitan secciones nuevas en el panel; y las dos rutas `/internal`, que usa el recolector. La paginación también requiere controles nuevos en el catálogo y en las listas del operador.
 
 ## Flujo previsto de recolección y publicación
 
