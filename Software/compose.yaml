@@ -7,3 +7,25 @@ services:
     ports:
       - "127.0.0.1:${FRONTEND_PORT:-8080}:80"
     restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    # La aplicación todavía no usa la base: solo arranca con «npm run db:up».
+    profiles: [db]
+    environment:
+      POSTGRES_DB: cotizador
+      POSTGRES_USER: cotizador
+      # Valor de desarrollo: el puerto no se publica fuera de este equipo.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cotizador}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # Por TCP: durante la inicialización PostgreSQL solo atiende por socket.
+      test: pg_isready -h 127.0.0.1 -U cotizador -d cotizador
+      interval: 2s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+
+volumes:
+  db-data:

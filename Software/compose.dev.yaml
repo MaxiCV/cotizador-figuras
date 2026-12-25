@@ -1,0 +1,5 @@
+# Publica PostgreSQL solo en este equipo, para las migraciones, las pruebas y un cliente SQL.
+services:
+  db:
+    ports:
+      - "127.0.0.1:${DB_PORT:-5433}:5432"

@@ -53,7 +53,7 @@ Este enfoque describe el propósito del producto; no acredita exclusividad, cobe
 
 ### Evolución prevista y exclusiones
 
-La base existente usa React, TypeScript y Vite. La arquitectura prevista incorpora una API NestJS, PostgreSQL con SQL para la capa de datos y un recolector Node.js/TypeScript, coordinados con el frontend mediante Docker Compose. API, base de datos, autenticación real y recolección automática aún no están implementadas.
+La base existente usa React, TypeScript y Vite. La arquitectura prevista incorpora una API NestJS, PostgreSQL con SQL para la capa de datos y un recolector Node.js/TypeScript, coordinados con el frontend mediante Docker Compose. La base de datos tiene su esquema y sus datos de ejemplo, pero la aplicación todavía no la usa. API, autenticación real y recolección automática aún no están implementadas.
 
 Quedan fuera del alcance acordado los pagos, ventas, reservas, gestión o cálculo de despacho, inventario interno de comercios, cuentas para tiendas y cotizaciones comerciales vinculantes. Las fuentes mencionadas son candidatas a integración, no conexiones operativas ni acuerdos con los comercios.
 
