@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createSeedData } from '../data/seed';
 import { adminOffers, findPublishedOffer, hiddenReason, publishableOffers, visibleProducts } from '../domain/publication';
 import { addOffer, computeQuote, normalizeQuote, quantityOf, removeOffer, setQuantity } from '../domain/quote';
-import { EMPTY_FILTERS, filterProducts, filtersFromParams } from '../domain/filters';
+import { buildFacets, dropUnknownFilters, EMPTY_FILTERS, filterProducts, filtersFromParams } from '../domain/filters';
 import { checkEdit, createInitialState, reducer, type CatalogEdit } from '../state/reducer';
 import { loadState, saveSlice, STORAGE_KEYS } from '../state/storage';
 import { isValidHttpUrl } from '../state/validation';
@@ -77,6 +77,13 @@ describe('Publicación y catálogo', () => {
     expect(filters.minPrice).toBeNull();
     expect(filters.maxPrice).toBeNull();
     expect(filters.sort).toBe('relevancia');
+  });
+  it('descarta solo los filtros que ya no son una opción', () => {
+    const data = createSeedData();
+    const drop = (query: string) => dropUnknownFilters(filtersFromParams(new URLSearchParams(query)), buildFacets(data), data.stores);
+    const valid = 'q=lego&tipo=Model kit&marca=LEGO&franquicia=Star Wars&tienda=paris&min=10&max=20&orden=nombre';
+    expect(drop(valid)).toEqual(filtersFromParams(new URLSearchParams(valid)));
+    expect(drop('q=lego&tipo=x&marca=x&franquicia=x&tienda=x&max=20')).toEqual({ ...EMPTY_FILTERS, q: 'lego', maxPrice: 20 });
   });
 });
 

@@ -1,4 +1,4 @@
-import type { CatalogData, Product } from '../types';
+import type { CatalogData, Product, Store } from '../types';
 import { publishableOffers, visibleProducts, type PublishedOffer } from './publication';
 
 export type SortOrder = 'relevancia' | 'precio-asc' | 'precio-desc' | 'nombre';
@@ -125,6 +125,21 @@ export function filtersFromParams(params: URLSearchParams): CatalogFilters {
     minPrice: num('min'),
     maxPrice: num('max'),
     sort: sort && ['relevancia', 'precio-asc', 'precio-desc', 'nombre'].includes(sort) ? sort : 'relevancia',
+  };
+}
+
+/**
+ * Descarta los filtros que ya no son una opción, como la tienda de un enlace antiguo que después se eliminó.
+ * Si se aplicaran, la página diría «Todas» y no mostraría ningún producto.
+ */
+export function dropUnknownFilters(filters: CatalogFilters, facets: Facets, stores: Store[]): CatalogFilters {
+  const known = (value: string, options: string[]) => (options.includes(value) ? value : '');
+  return {
+    ...filters,
+    type: known(filters.type, facets.types),
+    brand: known(filters.brand, facets.brands),
+    franchise: known(filters.franchise, facets.franchises),
+    store: known(filters.store, stores.map((s) => s.id)),
   };
 }
 

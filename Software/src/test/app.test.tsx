@@ -1,6 +1,6 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, useNavigate } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
 import { createSeedData } from '../data/seed';
@@ -175,6 +175,71 @@ describe('Guardado en el navegador', () => {
     await user.click(screen.getByRole('button', { name: 'Guardar tienda' }));
     expect(screen.getByRole('alert')).toHaveTextContent('No se pudieron guardar los últimos cambios');
     expect(screen.getByRole('contentinfo')).toHaveTextContent('Tu lista se guarda en este navegador.');
+  });
+});
+
+describe('Búsqueda y filtros en la URL', () => {
+  const field = (name: string) => screen.getByLabelText(name);
+  /** Escribe en medio de lo que ya hay en el campo, como quien corrige una letra. */
+  const insert = (input: HTMLElement, text: string, at: number) =>
+    userEvent.type(input, text, { initialSelectionStart: at, initialSelectionEnd: at });
+
+  it('deja corregir en medio de la búsqueda sin que el cursor salte al final', async () => {
+    mount('/?q=hcon');
+    await insert(field('Buscar productos'), 'al', 1);
+    expect(field('Buscar productos')).toHaveValue('halcon');
+    expect(screen.getByRole('heading', { name: '1 producto' })).toBeInTheDocument();
+  });
+  it('deja corregir en medio del rango de precio', async () => {
+    mount('/?min=1000&max=15000');
+    await insert(field('Precio máximo'), '23', 2);
+    expect(field('Precio máximo')).toHaveValue(1523000);
+    await insert(field('Precio mínimo'), '29', 1);
+    expect(field('Precio mínimo')).toHaveValue(129000);
+    expect(screen.getByRole('heading', { name: '2 productos' })).toBeInTheDocument();
+  });
+  it('al salir del campo muestra el precio que se aplicó', async () => {
+    const user = userEvent.setup();
+    mount();
+    await user.type(field('Precio mínimo'), '0149990.4');
+    await user.tab();
+    expect(field('Precio mínimo')).toHaveValue(149990);
+    await user.clear(field('Precio mínimo'));
+    await user.type(field('Precio mínimo'), '-5');
+    await user.tab();
+    expect(field('Precio mínimo')).toHaveValue(0);
+  });
+  it('los campos siguen a la URL al limpiar los filtros y al volver atrás', async () => {
+    const user = userEvent.setup();
+    function Back() {
+      const navigate = useNavigate();
+      return <button onClick={() => navigate(-1)}>Atrás</button>;
+    }
+    render(<MemoryRouter><Back /><AppProvider><App /></AppProvider></MemoryRouter>);
+    await user.type(field('Buscar productos'), 'gundam');
+    await user.type(field('Precio máximo'), '40000');
+    await user.click(screen.getByRole('button', { name: 'Limpiar filtros' }));
+    expect(field('Buscar productos')).toHaveValue('');
+    expect(field('Precio máximo')).toHaveValue(null);
+    expect(screen.getByRole('heading', { name: '14 productos' })).toBeInTheDocument();
+    await user.type(field('Buscar productos'), 'lego');
+    await user.click(screen.getByRole('button', { name: 'Atrás' }));
+    expect(field('Buscar productos')).toHaveValue('gundam');
+    expect(field('Precio máximo')).toHaveValue(40000);
+    expect(screen.getByRole('heading', { name: '2 productos' })).toBeInTheDocument();
+  });
+  it('ignora la tienda de un enlace si ya se eliminó', () => {
+    const data = createSeedData();
+    data.stores = data.stores.filter((s) => s.id !== 'mirax');
+    saveSlice('catalog', data);
+    mount('/?tienda=mirax');
+    expect(field('Tienda')).toHaveDisplayValue('Todas');
+    expect(screen.getByRole('heading', { name: '13 productos' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Limpiar filtros' })).toBeDisabled();
+  });
+  it.each(['tipo', 'marca', 'franquicia', 'tienda'])('ignora un valor desconocido de %s y respeta los demás filtros', (param) => {
+    mount(`/?${param}=desconocido&q=lego`);
+    expect(screen.getByRole('heading', { name: '3 productos' })).toBeInTheDocument();
   });
 });
 
