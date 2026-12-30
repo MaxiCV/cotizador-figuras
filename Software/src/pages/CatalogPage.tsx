@@ -1,9 +1,10 @@
-import { useMemo } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useApp } from '../state/AppContext';
 import {
   EMPTY_FILTERS,
   buildFacets,
+  dropUnknownFilters,
   filterProducts,
   filtersFromParams,
   filtersToParams,
@@ -13,19 +14,66 @@ import {
 import { formatCLP } from '../domain/format';
 import { EmptyState, ProductThumb } from '../components/ui';
 
+type FieldValue = string | number | null;
+const toText = (value: FieldValue) => String(value ?? '');
+
+interface DraftInputProps<T> extends Omit<ComponentProps<'input'>, 'value' | 'onChange' | 'onBlur'> {
+  /** Valor del filtro según la URL. */
+  value: T;
+  /** Convierte lo escrito en el valor del filtro. */
+  parse: (text: string) => T;
+  onCommit: (value: T) => void;
+}
+
+/**
+ * Campo de filtro que muestra lo que se escribe, no lo que dice la URL. El router actualiza la URL en una
+ * transición: si el campo la siguiera, llegaría tarde a cada tecla y el cursor saltaría al final del texto.
+ * Al salir muestra el valor que se aplicó.
+ */
+function DraftInput<T extends FieldValue>({ value, parse, onCommit, ...props }: DraftInputProps<T>) {
+  const [draft, setDraft] = useState(toText(value));
+  // Último valor que este campo dejó en la URL. Si la URL trae otro, cambió por fuera (Atrás, limpiar) y se adopta.
+  const committed = useRef(value);
+
+  useLayoutEffect(() => {
+    if (value === committed.current) return;
+    committed.current = value;
+    setDraft(toText(value));
+  }, [value]);
+
+  return (
+    <input
+      {...props}
+      value={draft}
+      onChange={(event) => {
+        setDraft(event.target.value);
+        committed.current = parse(event.target.value);
+        onCommit(committed.current);
+      }}
+      onBlur={(event) => {
+        // Un número a medias («1e») se lee como vacío, así que React no ve nada que borrar.
+        if (event.target.validity.badInput) event.target.value = '';
+        setDraft(toText(committed.current));
+      }}
+    />
+  );
+}
+
+const parseText = (text: string) => text;
+const parsePrice = (text: string) => (text.trim() === '' ? null : Math.max(0, Math.round(Number(text)) || 0));
+
 export function CatalogPage() {
   const { state } = useApp();
   const { data } = state;
   const [params, setParams] = useSearchParams();
-  const filters = filtersFromParams(params);
   const facets = useMemo(() => buildFacets(data), [data]);
+  const filters = dropUnknownFilters(filtersFromParams(params), facets, data.stores);
   const results = filterProducts(data, filters);
 
   const update = (patch: Partial<CatalogFilters>) => {
     setParams(filtersToParams({ ...filters, ...patch }), { replace: true });
   };
-  const parsePrice = (value: string) => (value.trim() === '' ? null : Math.max(0, Math.round(Number(value)) || 0));
-  const hasFilters = params.toString() !== '';
+  const hasFilters = filtersToParams(filters).toString() !== '';
 
   return (
     <div className="catalog">
@@ -41,12 +89,13 @@ export function CatalogPage() {
         <label htmlFor="q" className="visually-hidden">
           Buscar productos
         </label>
-        <input
+        <DraftInput
           id="q"
           type="search"
           placeholder="Buscar por nombre, marca, franquicia o modelo (p. ej., RX-78-2)"
           value={filters.q}
-          onChange={(e) => update({ q: e.target.value })}
+          parse={parseText}
+          onCommit={(q) => update({ q })}
         />
       </form>
 
@@ -97,29 +146,31 @@ export function CatalogPage() {
               <label htmlFor="f-min" className="visually-hidden">
                 Precio mínimo
               </label>
-              <input
+              <DraftInput
                 id="f-min"
                 type="number"
                 inputMode="numeric"
                 min={0}
                 step={1000}
                 placeholder="Mínimo"
-                value={filters.minPrice ?? ''}
-                onChange={(e) => update({ minPrice: parsePrice(e.target.value) })}
+                value={filters.minPrice}
+                parse={parsePrice}
+                onCommit={(minPrice) => update({ minPrice })}
               />
               <span aria-hidden="true">–</span>
               <label htmlFor="f-max" className="visually-hidden">
                 Precio máximo
               </label>
-              <input
+              <DraftInput
                 id="f-max"
                 type="number"
                 inputMode="numeric"
                 min={0}
                 step={1000}
                 placeholder="Máximo"
-                value={filters.maxPrice ?? ''}
-                onChange={(e) => update({ maxPrice: parsePrice(e.target.value) })}
+                value={filters.maxPrice}
+                parse={parsePrice}
+                onCommit={(maxPrice) => update({ maxPrice })}
               />
             </fieldset>
             <button type="button" className="btn btn-ghost" onClick={() => setParams(filtersToParams(EMPTY_FILTERS))} disabled={!hasFilters}>

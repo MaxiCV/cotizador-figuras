@@ -6,6 +6,8 @@ Fecha: 6 de noviembre de 2026 · Alcance: `Software/` · Código base: `481b854`
 
 **7 de noviembre:** `colorize` corrigió A03, A04 y A08. Los 49 pares de color analizados estáticamente y los nueve pares comprobados con estilos computados cumplen sus umbrales. La revisión visual de escritorio y móvil está completada en las vistas y estados documentados en [color y contraste](Color-y-contraste-2026-11-07.md). A07 continúa pendiente.
 
+**24 de diciembre:** se corrigió A07. Si el navegador no puede guardar, la aplicación lo avisa y el pie deja de prometerlo; el detalle está en [Seguimiento de A07](#seguimiento-de-a07--24-de-diciembre-de-2026).
+
 ## Veredicto de integridad
 
 **Aprobado con reservas.** La implementación expresa el producto acordado: comparación de variantes, separación entre tienda y sucursal, cotización referencial y operación simulada. Los datos ficticios están identificados; no se presentan integraciones o autenticación como funciones reales.
@@ -221,3 +223,20 @@ La tabla alternativa del historial se desplegó correctamente. No se observaron 
 - [Catálogo en 320 px](evidencias/adapt-catalogo-320.jpg), [catálogo en 1280 px](evidencias/adapt-catalogo-1280.jpg) e [historial en 390 px](evidencias/adapt-historial-390.jpg).
 
 Tras resolver contraste y persistencia, ejecutar `polish` para revisar el conjunto y repetir `audit` para actualizar la evaluación.
+
+## Seguimiento de A07 — 24 de diciembre de 2026
+
+| Incidencia | Estado | Cambio y evidencia |
+| --- | --- | --- |
+| A07 | Corregida | Si falla el guardado aparece un aviso con `role="alert"`, visible aunque la página esté desplazada. Cada cambio posterior vuelve a intentarlo y, cuando funciona, el aviso desaparece. |
+
+La cotización, el catálogo modificado y la sesión simulada se guardan ahora en claves separadas. El pie cambia a «Tu lista no se está guardando en este navegador» solo cuando lo que falla es la lista.
+
+Se usó el navegador integrado (Chromium) sobre la compilación servida en local, llenando el almacenamiento hasta obtener un `QuotaExceededError` real:
+
+- A 1280, 390 y 320 px, el aviso no desborda el documento.
+- Con 15 pulsaciones de Tab a 390 × 700 px, ningún elemento enfocado queda bajo el aviso.
+- Al liberar espacio y hacer otro cambio, la lista completa se guarda y el aviso desaparece.
+- El texto del aviso tiene un contraste de 5,68:1.
+
+`npm test` registra 52 pruebas aprobadas y `npm run build` termina correctamente. El almacenamiento bloqueado por configuración del navegador se cubre solo con pruebas simuladas. Queda pendiente comprobar el anuncio con un lector de pantalla.

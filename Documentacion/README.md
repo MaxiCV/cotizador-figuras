@@ -51,11 +51,11 @@ La versión Docker usa el almacenamiento del navegador, no un volumen de datos. 
 ## Funciones implementadas
 
 - Catálogo con búsqueda sin distinguir mayúsculas/tildes y filtros por tipo, marca, franquicia, tienda y precio mínimo publicado. Filtros conservados en la URL.
-- Ficha por variante, comparación de ofertas, vendedor marketplace, ámbito online/físico, envío informativo e historial con tabla accesible.
-- Cotización con cantidades de 1 a 99, subtotales por tienda y total referencial sin despacho. Las ofertas retiradas dejan de sumar.
+- Ficha por variante, comparación de ofertas, vendedor marketplace, ámbito online/físico, envío informativo e historial con tabla accesible por día.
+- Cotización con cantidades de 1 a 99, ámbito, vendedor y fecha de cada precio, subtotales por tienda y total referencial sin despacho. Las ofertas retiradas dejan de sumar.
 - Tiendas y sucursales, con direcciones explícitamente ilustrativas.
 - Administración demostrativa: crear, editar y eliminar tiendas/sucursales, revisar asociaciones, consultar errores y ver historiales de ofertas ocultas.
-- Persistencia en `localStorage`, recuperación de datos dañados y restablecimiento del ejemplo.
+- Persistencia en `localStorage`, con sincronía entre pestañas, aviso si el guardado falla, recuperación de datos dañados y restablecimiento del ejemplo.
 
 ## Límites de esta versión
 

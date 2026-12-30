@@ -4,7 +4,7 @@ import { CatalogPage } from './pages/CatalogPage';
 import { ProductPage } from './pages/ProductPage';
 import { StoresPage } from './pages/StoresPage';
 import { QuotePage } from './pages/QuotePage';
-import { AdminPage } from './pages/AdminPage';
+import { AdminPage } from './pages/admin/AdminPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 export function App() {

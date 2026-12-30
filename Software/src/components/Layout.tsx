@@ -1,11 +1,13 @@
 import { useEffect } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
+import { computeQuote } from '../domain/quote';
 import { useApp } from '../state/AppContext';
 
 export function Layout() {
-  const { state, dispatch } = useApp();
+  const { state, dispatch, unsaved } = useApp();
   const { pathname } = useLocation();
-  const quoteUnits = state.quote.reduce((sum, item) => sum + item.quantity, 0);
+  const { units, unavailable } = computeQuote(state.data, state.quote);
+  const unavailableLabel = unavailable.length === 1 ? '1 oferta ya no disponible' : `${unavailable.length} ofertas ya no disponibles`;
 
   useEffect(() => {
     window.scrollTo?.(0, 0);
@@ -50,9 +52,15 @@ export function Layout() {
               <li>
                 <NavLink to="/cotizacion">
                   Mi cotización
-                  <span className="badge-count" aria-label={`${quoteUnits} unidades`}>
-                    {quoteUnits}
+                  <span className="badge-count" aria-label={`${units} ${units === 1 ? 'unidad' : 'unidades'}`}>
+                    {units}
                   </span>
+                  {unavailable.length > 0 && (
+                    <span className="badge-alert" title={unavailableLabel}>
+                      <span aria-hidden="true">!</span>
+                      <span className="visually-hidden">{unavailableLabel}</span>
+                    </span>
+                  )}
                 </NavLink>
               </li>
               <li>
@@ -65,11 +73,17 @@ export function Layout() {
       <main id="contenido" className="container main" tabIndex={-1}>
         <Outlet />
       </main>
+      {Object.values(unsaved).some(Boolean) && (
+        <p className="save-alert" role="alert">
+          <strong>No se pudieron guardar los últimos cambios en este navegador.</strong> Se perderán si cierras o recargas la
+          página.
+        </p>
+      )}
       <footer className="site-footer">
         <div className="container footer-inner">
           <p>
-            Encuentra tu próxima pieza. Precios en pesos chilenos y fechas en hora de Chile continental.
-            Tu lista se guarda en este navegador.
+            Encuentra tu próxima pieza. Precios en pesos chilenos y fechas en hora de Chile continental.{' '}
+            {unsaved.quote ? 'Tu lista no se está guardando en este navegador.' : 'Tu lista se guarda en este navegador.'}
           </p>
           <button type="button" className="btn btn-ghost" onClick={handleReset}>
             Restablecer datos de ejemplo
