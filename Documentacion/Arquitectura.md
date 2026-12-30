@@ -288,9 +288,16 @@ La lista vive en el navegador y solo contiene identificadores y cantidades. Al a
 - `DELETE /api/v1/session` responde 204 aunque no haya sesión.
 - La sesión se guarda en PostgreSQL y el navegador recibe solo un identificador aleatorio en una cookie `HttpOnly`, `SameSite=Strict`, con `Path=/api/v1` y `Secure` fuera del entorno local. No se guarda nada en `localStorage`. Cerrar la sesión la invalida en el servidor.
 - La sesión dura 8 horas desde el inicio, sin renovación automática.
-- Se admiten cinco intentos fallidos por usuario y dirección IP en 15 minutos; después responde 429.
+- Se admiten cinco intentos fallidos por usuario y dirección IP del visitante en 15 minutos; después responde 429.
 - Las escrituras con sesión comprueban además el encabezado `Origin`.
 - Las cuentas se crean con un comando del servidor, que guarda solo el hash de la contraseña; otro comando la cambia si se olvida. La API no ofrece registro ni recuperación, y hay un único rol.
+
+**Dirección del visitante.** Todas las peticiones llegan a la API desde Nginx, con su misma dirección. Si el límite usara esa, cinco contraseñas erróneas de cualquier persona bloquearían también al operador. Por eso:
+
+- Nginx escribe la dirección real en `X-Forwarded-For` y reemplaza lo que traiga la petición: `proxy_set_header X-Forwarded-For $remote_addr;`. Se evita `$proxy_add_x_forwarded_for`, que conserva lo que haya escrito el visitante.
+- La API confía en un solo salto, con `app.set('trust proxy', 1)`, y lee la dirección en `req.ip`. [Express detrás de un proxy](https://expressjs.com/en/guide/behind-proxies).
+- La API no publica su puerto fuera de Compose. Si se pudiera llegar a ella sin pasar por Nginx, bastaría inventar una dirección en cada intento para evitar el límite.
+- Si se agrega otro intermediario delante de Nginx, como Cloudflare, Nginx debe reconocerlo con [`set_real_ip_from`](https://nginx.org/en/docs/http/ngx_http_realip_module.html). De lo contrario, los visitantes volverían a compartir direcciones.
 
 ### Tiendas, sucursales y productos
 
