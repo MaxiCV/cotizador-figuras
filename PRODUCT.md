@@ -1,4 +1,4 @@
-# Cotizador de figuras y juguetes de Chile
+# HighFig: cotizador de figuras y juguetes de Chile
 
 <!-- impeccable:product-schema 1 -->
 
@@ -59,7 +59,6 @@ Quedan fuera del alcance acordado los pagos, ventas, reservas, gestión o cálcu
 
 ### Decisiones abiertas
 
-- Nombre comercial definitivo y eventual identidad de marca propia.
 - Viabilidad y cobertura de cada fuente real, especialmente disponibilidad por sucursal.
 - Frecuencia efectiva de recolección; 24 horas es una propuesta inicial, pendiente de validar con las fuentes.
 - Despliegue público, autenticación y operación del servicio real, fuera de esta etapa local.
@@ -67,7 +66,8 @@ Quedan fuera del alcance acordado los pagos, ventas, reservas, gestión o cálcu
 ## Brand Commitments
 
 - La interfaz debe comunicarse en español y usar las convenciones chilenas de moneda y fechas.
-- El prototipo usa el nombre descriptivo «Cotizador de Figuras Chile»; no se considera una marca definitiva confirmada.
+- El nombre es HighFig, decidido el 1 de enero de 2027. En la cabecera va solo, sin una descripción debajo.
+- El símbolo es una H que también es una figura con los brazos en alto, sobre el verde de la interfaz. La cabecera y la pestaña usan el mismo archivo, `Software/web/public/favicon.svg`.
 - Los nombres reales de las tiendas pueden identificar los ejemplos, pero no se usan sus logotipos ni se sugiere afiliación comercial.
 - Debe distinguirse con claridad lo implementado, lo simulado y lo previsto. SoloTodo es una referencia funcional, no una instrucción para copiar su identidad visual.
 

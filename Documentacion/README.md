@@ -1,4 +1,4 @@
-# Cotizador de figuras y juguetes de Chile
+# HighFig: cotizador de figuras y juguetes de Chile
 
 Prototipo local para comparar variantes equivalentes y crear una lista de cotización. El catálogo contiene 15 productos (LEGO, Gundam, anime, Funko y Transformers), cuatro tiendas y ocho sucursales ilustrativas. Se publican 14 productos inicialmente: Megatron no tiene ofertas publicables.
 
