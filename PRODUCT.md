@@ -28,7 +28,7 @@ Este enfoque describe el propósito del producto; no acredita exclusividad, cobe
 - Aplicación web en español, utilizable desde escritorio y móvil, orientada a Chile. Precios enteros en CLP y fechas presentadas en `America/Santiago`.
 - El comprador busca y filtra productos, abre una variante, revisa ofertas e historial y agrega ofertas a su cotización. También puede consultar tiendas y sucursales.
 - Una cotización es una lista referencial, no una compra, reserva ni compromiso comercial. El total no incluye despacho.
-- El prototipo se ejecuta localmente con npm o con el contenedor frontend. Su lista y sus modificaciones demostrativas se guardan en el navegador mediante `localStorage`; pueden restablecerse. No se sincronizan entre dispositivos.
+- El prototipo se ejecuta con Docker Compose, que inicia el sitio, la API y PostgreSQL. La lista y las modificaciones demostrativas se guardan en el navegador mediante `localStorage`; pueden restablecerse. No se sincronizan entre dispositivos.
 - La implementación existente está en `Software/`, dividida en el frontend (`Software/web/`) y el código que compartirá con la API (`Software/shared/`); la documentación técnica, en `Documentacion/`. El material académico de `Entregas/` permanece fuera de Git.
 
 ## Capabilities and Constraints
@@ -53,7 +53,7 @@ Este enfoque describe el propósito del producto; no acredita exclusividad, cobe
 
 ### Evolución prevista y exclusiones
 
-La base existente usa React, TypeScript y Vite. La arquitectura prevista incorpora una API NestJS, PostgreSQL con SQL para la capa de datos y un recolector Node.js/TypeScript, coordinados con el frontend mediante Docker Compose. La API y PostgreSQL ya funcionan en Docker Compose, con el directorio de tiendas como primera consulta, pero el sitio todavía no las usa. La autenticación real y la recolección automática aún no están implementadas.
+El sitio usa React, TypeScript y Vite, y lee el catálogo, las fichas y las tiendas de una API NestJS sobre PostgreSQL. La arquitectura prevista agrega un recolector Node.js/TypeScript, coordinado con lo demás mediante Docker Compose. La cotización y la administración todavía trabajan con los datos de ejemplo del navegador. La autenticación real y la recolección automática aún no están implementadas.
 
 Quedan fuera del alcance acordado los pagos, ventas, reservas, gestión o cálculo de despacho, inventario interno de comercios, cuentas para tiendas y cotizaciones comerciales vinculantes. Las fuentes mencionadas son candidatas a integración, no conexiones operativas ni acuerdos con los comercios.
 

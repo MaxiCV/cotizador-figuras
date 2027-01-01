@@ -4,7 +4,7 @@ import { computeQuote } from '@cotizador/shared/domain/quote';
 import { useApp } from '../state/AppContext';
 
 export function Layout() {
-  const { state, dispatch, unsaved } = useApp();
+  const { state, unsaved } = useApp();
   const { pathname } = useLocation();
   const { units, unavailable } = computeQuote(state.data, state.quote);
   const unavailableLabel = unavailable.length === 1 ? '1 oferta ya no disponible' : `${unavailable.length} ofertas ya no disponibles`;
@@ -13,12 +13,6 @@ export function Layout() {
     window.scrollTo?.(0, 0);
     document.getElementById('contenido')?.focus({ preventScroll: true });
   }, [pathname]);
-
-  const handleReset = () => {
-    if (window.confirm('¿Restablecer los datos de ejemplo? Se vaciará la lista de cotización y se perderán los cambios de administración.')) {
-      dispatch({ type: 'reset' });
-    }
-  };
 
   return (
     <div className="app">
@@ -85,9 +79,6 @@ export function Layout() {
             Encuentra tu próxima pieza. Precios en pesos chilenos y fechas en hora de Chile continental.{' '}
             {unsaved.quote ? 'Tu lista no se está guardando en este navegador.' : 'Tu lista se guarda en este navegador.'}
           </p>
-          <button type="button" className="btn btn-ghost" onClick={handleReset}>
-            Restablecer datos de ejemplo
-          </button>
         </div>
       </footer>
     </div>

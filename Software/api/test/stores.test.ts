@@ -1,10 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createSeededDatabase, type TestDatabase } from '@cotizador/db/testing';
 import { createSeedData } from '@cotizador/shared/data/seed';
+import { exampleAnswer } from '@cotizador/shared/testing';
 import type { Branch, Store } from '@cotizador/shared/types';
 import { startApp, type RunningApp } from './start-app.ts';
 
-const { stores, branches } = createSeedData();
+const { stores } = createSeedData();
 let db: TestDatabase;
 let api: RunningApp;
 
@@ -18,14 +19,15 @@ afterAll(async () => {
 });
 
 describe('Directorio de tiendas', () => {
-  it('entrega las mismas tiendas que el prototipo, en el mismo orden', async () => {
+  it('entrega todas las tiendas, en el orden en que se crearon', async () => {
     expect(await api.request('/stores')).toEqual({ status: 200, body: { stores } });
+    expect(await api.request('/stores')).toEqual(exampleAnswer('/stores'));
   });
 
   it('entrega las sucursales de cada tienda', async () => {
     for (const store of stores) {
-      const own = branches.filter((b) => b.storeId === store.id);
-      expect(await api.request(`/stores/${store.id}/branches`)).toEqual({ status: 200, body: { branches: own } });
+      const path = `/stores/${store.id}/branches`;
+      expect(await api.request(path), path).toEqual(exampleAnswer(path));
     }
   });
 

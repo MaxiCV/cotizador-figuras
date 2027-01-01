@@ -28,6 +28,12 @@ export function AdminPanel() {
   const [status, setStatus] = useState('');
   const { Section } = current;
 
+  const reset = () => {
+    if (window.confirm('¿Restablecer los datos de ejemplo? Se vaciará la lista de cotización y se perderán los cambios de administración.')) {
+      dispatch({ type: 'reset' });
+    }
+  };
+
   return (
     <div className="admin-page">
       <div className="page-head row-head">
@@ -36,14 +42,20 @@ export function AdminPanel() {
           <h1>Administración</h1>
           <p className="lead">Catálogo, fuentes y revisión de datos en un solo lugar.</p>
         </div>
-        <button type="button" className="btn btn-ghost" onClick={() => dispatch({ type: 'operator/set', value: false })}>
-          Salir de la demostración
-        </button>
+        <div className="actions">
+          <button type="button" className="btn btn-ghost" onClick={reset}>
+            Restablecer datos de ejemplo
+          </button>
+          <button type="button" className="btn btn-ghost" onClick={() => dispatch({ type: 'operator/set', value: false })}>
+            Salir de la demostración
+          </button>
+        </div>
       </div>
 
       <div className="notice">
-        <strong>Sesión simulada, sin autenticación real.</strong> No se consulta ninguna tienda ni se ejecutan
-        recolectores. Las ejecuciones e historiales son ejemplos.
+        <strong>Sesión simulada, sin autenticación real.</strong> Los cambios se guardan en este navegador y solo afectan a
+        «Mi cotización»: el catálogo y las tiendas muestran los datos del servidor. No se ejecutan recolectores; las
+        ejecuciones e historiales son ejemplos.
       </div>
 
       <div className="stats">

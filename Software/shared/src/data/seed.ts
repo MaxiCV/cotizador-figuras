@@ -5,6 +5,7 @@
  * las sucursales, los vendedores y las ejecuciones de recolección son FICTICIOS.
  * Las URL apuntan solo a la página principal de cada tienda.
  */
+import { normalize } from '../domain/filters.ts';
 import type {
   Availability,
   Branch,
@@ -16,6 +17,9 @@ import type {
   Product,
   Store,
 } from '../types.ts';
+
+/** Identificador de una línea o un tipo, que aquí solo traen su nombre: «Figura de acción» → `figura-de-accion`. */
+export const idFromName = (name: string): string => normalize(name).replace(/[^a-z0-9]+/g, '-');
 
 export const stores: Store[] = [
   {

@@ -1,13 +1,10 @@
 import type { ClientBase } from 'pg';
-import { createSeedData } from '@cotizador/shared/data/seed';
-import { normalize, searchText } from '@cotizador/shared/domain/filters';
+import { createSeedData, idFromName } from '@cotizador/shared/data/seed';
+import { searchText } from '@cotizador/shared/domain/filters';
 import { hiddenReason } from '@cotizador/shared/domain/publication';
 import { PRODUCT_LINES, PRODUCT_TYPES } from '@cotizador/shared/types';
 
 type Row = Record<string, unknown>;
-
-/** «Figura de acción» → `figura-de-accion`: las líneas y los tipos de ejemplo solo traen su nombre. */
-const slug = (name: string) => normalize(name).replace(/[^a-z0-9]+/g, '-');
 
 /** Filas de ejemplo por tabla. El orden importa: ninguna tabla referencia a una posterior. */
 function exampleRows(): Record<string, Row[]> {
@@ -30,13 +27,13 @@ function exampleRows(): Record<string, Row[]> {
       region: b.region,
       hours: b.hours,
     })),
-    product_lines: PRODUCT_LINES.map((name) => ({ id: slug(name), name })),
-    product_types: PRODUCT_TYPES.map((name) => ({ id: slug(name), name })),
+    product_lines: PRODUCT_LINES.map((name) => ({ id: idFromName(name), name })),
+    product_types: PRODUCT_TYPES.map((name) => ({ id: idFromName(name), name })),
     products: data.products.map((p) => ({
       id: p.id,
       name: p.name,
-      line_id: slug(p.line),
-      type_id: slug(p.type),
+      line_id: idFromName(p.line),
+      type_id: idFromName(p.type),
       brand: p.brand,
       franchise: p.franchise,
       model: p.model,

@@ -1,16 +1,11 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, useNavigate } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
-import { App } from '../App';
 import { createSeedData } from '@cotizador/shared/data/seed';
 import { formatShortDate } from '@cotizador/shared/domain/format';
-import { AppProvider } from '../state/AppContext';
 import { saveSlice, STORAGE_KEYS, type Slice } from '../state/storage';
-
-function mount(path = '/') {
-  return render(<MemoryRouter initialEntries={[path]}><AppProvider><App /></AppProvider></MemoryRouter>);
-}
+import { mount } from './mount';
+import { serveExample } from './server';
 
 describe('Recorridos del prototipo', () => {
   it.each(['/', '/tiendas', '/cotizacion', '/admin', '/producto/lego-halcon-milenario-75257', '/no-existe'])('mantiene el aviso de datos ficticios en %s', (path) => {
@@ -21,9 +16,9 @@ describe('Recorridos del prototipo', () => {
     const user = userEvent.setup();
     const view = mount();
     await user.type(screen.getByRole('searchbox'), 'halcon');
-    expect(screen.getByRole('heading', { name: '1 producto' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '1 producto' })).toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: 'LEGO Star Wars Halcón Milenario 75257' }));
-    const table = screen.getByRole('table', { name: 'Ofertas comparables' });
+    const table = await screen.findByRole('table', { name: 'Ofertas comparables' });
     expect(within(table).queryByRole('link', { name: /WePlay/ })).not.toBeInTheDocument();
     const paris = within(table).getAllByRole('row').find((row) => row.textContent?.includes('Paris'))!;
     expect(within(paris).queryByText('Disponible')).not.toBeInTheDocument();
@@ -48,12 +43,23 @@ describe('Recorridos del prototipo', () => {
     await user.click(screen.getByRole('button', { name: 'Guardar tienda' }));
     expect(screen.getByRole('status')).toHaveTextContent('Mirax editada guardada');
     view.unmount();
-    mount('/tiendas');
+    mount('/admin');
     expect(screen.getByRole('heading', { name: 'Mirax editada' })).toBeInTheDocument();
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     await user.click(screen.getByRole('button', { name: 'Restablecer datos de ejemplo' }));
-    expect(screen.getByRole('heading', { name: 'Mirax' })).toBeInTheDocument();
     expect(localStorage).toHaveLength(0);
+    await user.click(screen.getByRole('button', { name: 'Entrar a la demostración' }));
+    expect(screen.getByRole('heading', { name: 'Mirax' })).toBeInTheDocument();
+  });
+  it('los cambios de administración no llegan al catálogo ni a las tiendas, que vienen de la API', async () => {
+    const data = createSeedData();
+    data.stores = data.stores.filter((s) => s.id !== 'mirax');
+    saveSlice('catalog', data);
+    const user = userEvent.setup();
+    mount('/tiendas');
+    expect(await screen.findByRole('heading', { name: 'Mirax' })).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: 'Catálogo' }));
+    expect(await screen.findByRole('heading', { name: '14 productos' })).toBeInTheDocument();
   });
   it('crea, edita y elimina una sucursal ilustrativa', async () => {
     const user = userEvent.setup();
@@ -93,7 +99,7 @@ describe('Recorridos del prototipo', () => {
 
 const HALCON = '/producto/lego-halcon-milenario-75257';
 const saved = (slice: Slice) => JSON.parse(localStorage.getItem(STORAGE_KEYS[slice]) ?? 'null');
-const addFromMirax = () => screen.getByRole('button', { name: /Agregar oferta de Mirax, Online/ });
+const addFromMirax = () => screen.findByRole('button', { name: /Agregar oferta de Mirax, Online/ });
 const quoteLink = () => within(screen.getByRole('navigation', { name: 'Principal' })).getByRole('link', { name: /Mi cotización/ });
 
 /** Otra pestaña guardó o borró una parte: el navegador se lo avisa a esta con un evento `storage`. */
@@ -110,7 +116,7 @@ describe('Guardado en el navegador', () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     mount(HALCON);
     expect(localStorage).toHaveLength(0);
-    await user.click(addFromMirax());
+    await user.click(await addFromMirax());
     expect(saved('quote')).toEqual([{ offerId: 'o01', quantity: 1 }]);
     await user.click(screen.getByRole('link', { name: 'Administración' }));
     await user.click(screen.getByRole('button', { name: 'Entrar a la demostración' }));
@@ -127,18 +133,19 @@ describe('Guardado en el navegador', () => {
     fromAnotherTab('quote', [{ offerId: 'o29', quantity: 2 }]);
     expect(quoteLink()).toHaveAccessibleName(/2 unidades/);
     expect(write).toHaveBeenCalledTimes(1); // Solo la escritura de la otra pestaña.
-    await user.click(addFromMirax());
+    await user.click(await addFromMirax());
     expect(saved('quote')).toEqual([{ offerId: 'o29', quantity: 2 }, { offerId: 'o01', quantity: 1 }]);
   });
   it('adopta los cambios de administración de otra pestaña y su restablecimiento', () => {
-    mount('/tiendas');
+    saveSlice('operator', true);
+    mount('/admin');
     const data = createSeedData();
     data.stores[0].name = 'Mirax renombrada';
     fromAnotherTab('catalog', data);
     expect(screen.getByRole('heading', { name: 'Mirax renombrada' })).toBeInTheDocument();
     fromAnotherTab('catalog', null);
     expect(screen.getByRole('heading', { name: 'Mirax' })).toBeInTheDocument();
-    expect(localStorage).toHaveLength(0);
+    expect(saved('catalog')).toBeNull();
   });
   it('se vacía cuando otra pestaña borra todo el almacenamiento', () => {
     saveSlice('quote', [{ offerId: 'o01', quantity: 3 }]);
@@ -153,11 +160,11 @@ describe('Guardado en el navegador', () => {
     const footer = screen.getByRole('contentinfo');
     expect(footer).toHaveTextContent('hora de Chile continental. Tu lista se guarda en este navegador.');
     const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new DOMException('Lleno', 'QuotaExceededError'); });
-    await user.click(addFromMirax());
+    await user.click(await addFromMirax());
     expect(screen.getByRole('alert')).toHaveTextContent('No se pudieron guardar los últimos cambios');
     expect(footer).toHaveTextContent('Tu lista no se está guardando en este navegador.');
     write.mockRestore();
-    await user.click(addFromMirax());
+    await user.click(await addFromMirax());
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(footer).toHaveTextContent('Tu lista se guarda en este navegador.');
     expect(saved('quote')).toEqual([{ offerId: 'o01', quantity: 2 }]);
@@ -188,7 +195,8 @@ describe('Búsqueda y filtros en la URL', () => {
     mount('/?q=hcon');
     await insert(field('Buscar productos'), 'al', 1);
     expect(field('Buscar productos')).toHaveValue('halcon');
-    expect(screen.getByRole('heading', { name: '1 producto' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '1 producto' })).toBeInTheDocument();
+    expect(field('Buscar productos')).toHaveValue('halcon');
   });
   it('deja corregir en medio del rango de precio', async () => {
     mount('/?min=1000&max=15000');
@@ -196,7 +204,7 @@ describe('Búsqueda y filtros en la URL', () => {
     expect(field('Precio máximo')).toHaveValue(1523000);
     await insert(field('Precio mínimo'), '29', 1);
     expect(field('Precio mínimo')).toHaveValue(129000);
-    expect(screen.getByRole('heading', { name: '2 productos' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '2 productos' })).toBeInTheDocument();
   });
   it('al salir del campo muestra el precio que se aplicó', async () => {
     const user = userEvent.setup();
@@ -211,42 +219,38 @@ describe('Búsqueda y filtros en la URL', () => {
   });
   it('los campos siguen a la URL al limpiar los filtros y al volver atrás', async () => {
     const user = userEvent.setup();
-    function Back() {
-      const navigate = useNavigate();
-      return <button onClick={() => navigate(-1)}>Atrás</button>;
-    }
-    render(<MemoryRouter><Back /><AppProvider><App /></AppProvider></MemoryRouter>);
+    mount();
     await user.type(field('Buscar productos'), 'gundam');
     await user.type(field('Precio máximo'), '40000');
     await user.click(screen.getByRole('button', { name: 'Limpiar filtros' }));
     expect(field('Buscar productos')).toHaveValue('');
     expect(field('Precio máximo')).toHaveValue(null);
-    expect(screen.getByRole('heading', { name: '14 productos' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '14 productos' })).toBeInTheDocument();
     await user.type(field('Buscar productos'), 'lego');
     await user.click(screen.getByRole('button', { name: 'Atrás' }));
     expect(field('Buscar productos')).toHaveValue('gundam');
     expect(field('Precio máximo')).toHaveValue(40000);
-    expect(screen.getByRole('heading', { name: '2 productos' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '2 productos' })).toBeInTheDocument();
   });
-  it('ignora la tienda de un enlace si ya se eliminó', () => {
+  it('ignora la tienda de un enlace si ya se eliminó', async () => {
     const data = createSeedData();
     data.stores = data.stores.filter((s) => s.id !== 'mirax');
-    saveSlice('catalog', data);
+    serveExample(data);
     mount('/?tienda=mirax');
+    expect(await screen.findByRole('heading', { name: '13 productos' })).toBeInTheDocument();
     expect(field('Tienda')).toHaveDisplayValue('Todas');
-    expect(screen.getByRole('heading', { name: '13 productos' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Limpiar filtros' })).toBeDisabled();
   });
-  it.each(['tipo', 'marca', 'franquicia', 'tienda'])('ignora un valor desconocido de %s y respeta los demás filtros', (param) => {
+  it.each(['tipo', 'marca', 'franquicia', 'tienda'])('ignora un valor desconocido de %s y respeta los demás filtros', async (param) => {
     mount(`/?${param}=desconocido&q=lego`);
-    expect(screen.getByRole('heading', { name: '3 productos' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '3 productos' })).toBeInTheDocument();
   });
 });
 
 describe('Historial de precios', () => {
-  it('agrupa la tabla por día y deja a cada tienda en el día en que se observó', () => {
+  it('agrupa la tabla por día y deja a cada tienda en el día en que se observó', async () => {
     mount(HALCON);
-    const table = screen.getByRole('table', { name: 'Historial de precios por día' });
+    const table = await screen.findByRole('table', { name: 'Historial de precios por día' });
     const rows = within(table).getAllByRole('row').map((row) => [...row.children].map((cell) => cell.textContent));
     expect(rows[0]).toEqual(['Fecha', 'Mirax · Online', 'Paris · Online', 'Falabella · Online']);
     expect(rows.slice(-2)).toEqual([
@@ -334,10 +338,11 @@ describe('Límites y ofertas retiradas de la cotización', () => {
     const user = userEvent.setup();
     saveSlice('quote', [{ offerId: 'o01', quantity: 98 }]);
     mount(HALCON);
-    await user.click(addFromMirax());
+    await screen.findByRole('table', { name: 'Historial de precios por día' });
+    await user.click(await addFromMirax());
     expect(screen.getByRole('status')).toHaveTextContent(/^Se agregó .*Mirax/);
     expect(screen.getByText('En tu lista: 99 (máximo)')).toBeInTheDocument();
-    await user.click(addFromMirax());
+    await user.click(await addFromMirax());
     expect(screen.getByRole('status')).toHaveTextContent('No se agregó: ya tienes 99 unidades');
     expect(quoteLink()).toHaveAccessibleName(/99 unidades/);
   });

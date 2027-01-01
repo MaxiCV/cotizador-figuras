@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSeedData } from '@cotizador/shared/data/seed';
 import { adminOffers, findPublishedOffer, hiddenReason, publishableOffers, visibleProducts } from '@cotizador/shared/domain/publication';
 import { addOffer, computeQuote, normalizeQuote, quantityOf, removeOffer, setQuantity } from '@cotizador/shared/domain/quote';
-import { buildFacets, dropUnknownFilters, EMPTY_FILTERS, filterProducts, filtersFromParams } from '@cotizador/shared/domain/filters';
+import { dropUnknownFilters, EMPTY_FILTERS, filtersFromParams, pageFromParams } from '@cotizador/shared/domain/filters';
+import { exampleOptions, searchExample } from '@cotizador/shared/testing';
 import { checkEdit, createInitialState, reducer, type CatalogEdit } from '../state/reducer';
 import { loadState, saveSlice, STORAGE_KEYS } from '../state/storage';
 import { isValidHttpUrl } from '@cotizador/shared/validation';
@@ -48,19 +49,19 @@ describe('Publicación y catálogo', () => {
   });
   it('busca sin tildes y combina tienda con rango de precio', () => {
     const data = createSeedData();
-    const result = filterProducts(data, { ...EMPTY_FILTERS, q: 'HALCON', store: 'paris', minPrice: 150000, maxPrice: 155000 });
+    const result = searchExample(data, { ...EMPTY_FILTERS, q: 'HALCON', store: 'paris', minPrice: 150000, maxPrice: 155000 });
     expect(result).toHaveLength(1);
-    expect(result[0].lowest).toBe(154990);
-    expect(filterProducts(data, { ...EMPTY_FILTERS, q: 'no-existe-este-producto' })).toEqual([]);
+    expect(result[0].lowestPrice).toBe(154990);
+    expect(searchExample(data, { ...EMPTY_FILTERS, q: 'no-existe-este-producto' })).toEqual([]);
   });
   it('resume, ordena y limita cada producto por su menor precio publicado', () => {
     const data = createSeedData();
     const find = (filters: Partial<typeof EMPTY_FILTERS>) => {
-      const summaries = filterProducts(data, { ...EMPTY_FILTERS, ...filters });
-      return { lowest: summaries.map((s) => s.lowest), rg: summaries.find((s) => s.product.id === 'gundam-rg-rx-78-2-v2') };
+      const found = searchExample(data, { ...EMPTY_FILTERS, ...filters });
+      return { lowest: found.map((p) => p.lowestPrice), rg: found.find((p) => p.id === 'gundam-rg-rx-78-2-v2') };
     };
-    expect(find({}).rg).toMatchObject({ lowest: 33990, storeCount: 2 });
-    expect(find({ store: 'weplay' }).rg).toMatchObject({ lowest: 36990, storeCount: 1 });
+    expect(find({}).rg).toMatchObject({ lowestPrice: 33990, offerCount: 3, storeCount: 2 });
+    expect(find({ store: 'weplay' }).rg).toMatchObject({ lowestPrice: 36990, offerCount: 1, storeCount: 1 });
     expect(find({ maxPrice: 33990 }).rg).toBeDefined();
     expect(find({ maxPrice: 33989 }).rg).toBeUndefined();
     const { lowest } = find({ sort: 'precio-asc' });
@@ -68,7 +69,7 @@ describe('Publicación y catálogo', () => {
   });
   it('mantiene separadas las variantes HG/RG y Grogu estándar/Flocked', () => {
     const data = createSeedData();
-    expect(filterProducts(data, { ...EMPTY_FILTERS, q: 'RX-78-2' })).toHaveLength(2);
+    expect(searchExample(data, { ...EMPTY_FILTERS, q: 'RX-78-2' })).toHaveLength(2);
     expect(publishableOffers(data, 'gundam-rg-rx-78-2-v2').map((o) => o.id)).not.toContain('o14');
     expect(publishableOffers(data, 'funko-grogu').map((o) => o.id)).not.toContain('o35');
   });
@@ -77,13 +78,18 @@ describe('Publicación y catálogo', () => {
     expect(filters.minPrice).toBeNull();
     expect(filters.maxPrice).toBeNull();
     expect(filters.sort).toBe('relevancia');
+    // La API rechaza un número que no puede representar con exactitud.
+    expect(filtersFromParams(new URLSearchParams('max=1e30')).maxPrice).toBe(Number.MAX_SAFE_INTEGER);
+  });
+  it.each([['3', 3], ['', 1], ['0', 1], ['-2', 1], ['1.5', 1], ['dos', 1], ['1e30', 1]])('lee la página «%s» de la URL como %i', (raw, page) => {
+    expect(pageFromParams(new URLSearchParams({ pagina: raw }))).toBe(page);
   });
   it('descarta solo los filtros que ya no son una opción', () => {
     const data = createSeedData();
-    const drop = (query: string) => dropUnknownFilters(filtersFromParams(new URLSearchParams(query)), buildFacets(data), data.stores);
-    const valid = 'q=lego&tipo=Model kit&marca=LEGO&franquicia=Star Wars&tienda=paris&min=10&max=20&orden=nombre';
+    const drop = (query: string) => dropUnknownFilters(filtersFromParams(new URLSearchParams(query)), exampleOptions(data));
+    const valid = 'q=lego&tipo=model-kit&marca=LEGO&franquicia=Star Wars&tienda=paris&min=10&max=20&orden=nombre';
     expect(drop(valid)).toEqual(filtersFromParams(new URLSearchParams(valid)));
-    expect(drop('q=lego&tipo=x&marca=x&franquicia=x&tienda=x&max=20')).toEqual({ ...EMPTY_FILTERS, q: 'lego', maxPrice: 20 });
+    expect(drop('q=lego&tipo=Model kit&marca=x&franquicia=x&tienda=x&max=20')).toEqual({ ...EMPTY_FILTERS, q: 'lego', maxPrice: 20 });
   });
 });
 
