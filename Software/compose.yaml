@@ -1,7 +1,9 @@
 name: cotizador-figuras-chile
 services:
   frontend:
-    build: .
+    build:
+      context: .
+      dockerfile: web/Dockerfile
     ports:
       - "127.0.0.1:${FRONTEND_PORT:-8080}:80"
     restart: unless-stopped

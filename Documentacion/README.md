@@ -14,7 +14,7 @@ npm ci
 npm run dev
 ```
 
-Vite informa la URL disponible; el puerto predeterminado es 5173. Si está ocupado:
+`Software` reúne varios paquetes con npm workspaces: todos los comandos se ejecutan desde esa carpeta y una sola instalación los cubre. Vite informa la URL disponible; el puerto predeterminado es 5173. Si está ocupado:
 
 ```powershell
 npm run dev -- --host 127.0.0.1 --port 5180 --strictPort
@@ -27,7 +27,7 @@ npm test
 npm run build
 ```
 
-La compilación se genera en `Software/dist`. Dependencias, artefactos, cachés y variables de entorno locales están excluidos de Git.
+`npm run build` comprueba los tipos de `shared` y `web` y genera el sitio en `Software/dist`. Esa ruta no debe cambiar sin ajustar antes la configuración de Cloudflare Pages, que está en su panel. Dependencias, artefactos, cachés y variables de entorno locales están excluidos de Git.
 
 ## Ejecutar en Docker
 
@@ -38,7 +38,7 @@ docker compose up --build -d
 docker compose ps
 ```
 
-Abrir [el prototipo local](http://127.0.0.1:8080). La comprobación de salud está en `/health`. Nginx permite recargar directamente rutas como `/cotizacion` o `/producto/gundam-rg-rx-78-2-v2`.
+Abrir [el prototipo local](http://127.0.0.1:8080). La comprobación de salud está en `/health`. La imagen se define en `web/Dockerfile` y se construye con `Software` como contexto, porque necesita el paquete `shared`. Nginx permite recargar directamente rutas como `/cotizacion` o `/producto/gundam-rg-rx-78-2-v2`.
 
 El puerto se puede cambiar con la variable `FRONTEND_PORT`. Para detener el servicio:
 
@@ -64,7 +64,9 @@ No hay API, PostgreSQL, autenticación real ni recolección automática ejecutá
 ## Organización y colaboración
 
 - `Documentacion`: documentación técnica del proyecto.
-- `Software`: código, datos de ejemplo, pruebas y contenedores.
+- `Software`: raíz de npm workspaces, con `compose.yaml` y un único `package-lock.json`.
+  - `Software/web`: frontend React, sus pruebas y su configuración de Vite, TypeScript y Nginx.
+  - `Software/shared`: tipos, reglas de dominio, validación y datos de ejemplo, sin React ni navegador. Véase [cómo se consume](Arquitectura.md#paquetes).
 - `Entregas`: material académico local, excluido de Git.
 - `.github/workflows/checks.yml`: pruebas, compilación, validación de Compose y construcción de imagen en cada pull request y actualización de `main`.
 

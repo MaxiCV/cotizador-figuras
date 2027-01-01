@@ -29,7 +29,7 @@ Este enfoque describe el propósito del producto; no acredita exclusividad, cobe
 - El comprador busca y filtra productos, abre una variante, revisa ofertas e historial y agrega ofertas a su cotización. También puede consultar tiendas y sucursales.
 - Una cotización es una lista referencial, no una compra, reserva ni compromiso comercial. El total no incluye despacho.
 - El prototipo se ejecuta localmente con npm o con el contenedor frontend. Su lista y sus modificaciones demostrativas se guardan en el navegador mediante `localStorage`; pueden restablecerse. No se sincronizan entre dispositivos.
-- La implementación existente está en `Software/`; la documentación técnica, en `Documentacion/`. El material académico de `Entregas/` permanece fuera de Git.
+- La implementación existente está en `Software/`, dividida en el frontend (`Software/web/`) y el código que compartirá con la API (`Software/shared/`); la documentación técnica, en `Documentacion/`. El material académico de `Entregas/` permanece fuera de Git.
 
 ## Capabilities and Constraints
 
@@ -74,8 +74,8 @@ Quedan fuera del alcance acordado los pagos, ventas, reservas, gestión o cálcu
 ## Evidence on Hand
 
 - [Descripción y alcance técnico](Documentacion/README.md), [arquitectura prevista](Documentacion/Arquitectura.md) y [requisitos y validación](Documentacion/Diseno-y-validacion.md).
-- Prototipo navegable en `Software/src/`, con datos ficticios e ilustraciones SVG genéricas. Estas ilustraciones no son fotografías de productos reales.
-- Pruebas de reglas de negocio y recorridos en `Software/src/test/`. La documentación registra 37 pruebas aprobadas, compilación correcta y validación del contenedor el 6 de noviembre de 2026; no constituye una auditoría integral ni investigación con compradores reales.
+- Prototipo navegable en `Software/web/src/`, con datos ficticios definidos en `Software/shared/src/data/` e ilustraciones SVG genéricas. Estas ilustraciones no son fotografías de productos reales.
+- Pruebas de reglas de negocio y recorridos en `Software/web/src/test/`. La documentación registra 37 pruebas aprobadas, compilación correcta y validación del contenedor el 6 de noviembre de 2026; no constituye una auditoría integral ni investigación con compradores reales.
 - No se dispone de ofertas comerciales verificadas, integraciones activas, testimonios, estudios de usuarios ni métricas de uso que justifiquen promesas de ahorro, cobertura o disponibilidad.
 
 ## Product Principles
