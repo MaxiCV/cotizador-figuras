@@ -2,20 +2,13 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createSeededDatabase, type TestDatabase } from '@cotizador/db/testing';
 import type { CatalogPage } from '@cotizador/shared/api';
 import { createSeedData } from '@cotizador/shared/data/seed';
-import {
-  buildFacets,
-  EMPTY_FILTERS,
-  filterProducts,
-  normalize,
-  SORT_ORDERS,
-  type CatalogFilters,
-} from '@cotizador/shared/domain/filters';
+import { SORT_ORDERS } from '@cotizador/shared/domain/filters';
+import { exampleAnswer, exampleOptions } from '@cotizador/shared/testing';
 import { startApp, type RunningApp } from './start-app.ts';
 
 const data = createSeedData();
-const facets = buildFacets(data);
-/** Los datos de ejemplo identifican líneas y tipos por su nombre; la base, por este identificador. */
-const reference = (name: string) => ({ id: normalize(name).replace(/[^a-z0-9]+/g, '-'), name });
+const options = exampleOptions(data);
+const types = options.types.map((type) => type.id);
 
 let db: TestDatabase;
 let api: RunningApp;
@@ -28,91 +21,72 @@ afterAll(async () => {
   await db?.drop();
 });
 
-/** Hace la búsqueda por HTTP. Omite los filtros vacíos, como hará el sitio. */
-async function search(params: Record<string, string | number | null>) {
+type Params = Record<string, string | number | null>;
+
+/** Dirección de una búsqueda. Omite los filtros vacíos, como el sitio. */
+function searchPath(params: Params): string {
   const query = new URLSearchParams();
   for (const [name, value] of Object.entries(params)) if (value !== '' && value !== null) query.set(name, String(value));
-  const { status, body } = await api.request<CatalogPage>(`/products?${query}`);
-  expect(status, query.toString()).toBe(200);
+  return `/products?${query}`;
+}
+
+async function search(params: Params) {
+  const { status, body } = await api.request<CatalogPage>(searchPath(params));
+  expect(status, searchPath(params)).toBe(200);
   return body;
 }
 
-/** Lo que muestra hoy el prototipo con los mismos filtros. */
-const prototype = (filters: CatalogFilters) =>
-  filterProducts(data, filters).map(({ product, offers, lowest, storeCount }) => ({
-    id: product.id,
-    name: product.name,
-    line: reference(product.line),
-    brand: product.brand,
-    franchise: product.franchise,
-    lowestPrice: lowest,
-    offerCount: offers.length,
-    storeCount,
-  }));
-
-async function expectSameAsPrototype(changes: Partial<CatalogFilters>) {
-  const filters = { ...EMPTY_FILTERS, ...changes };
-  const type = filters.type && reference(filters.type).id;
-  const { products, total } = await search({ ...filters, type, pageSize: 100 });
-  expect({ products, total }, JSON.stringify(changes)).toEqual({
-    products: prototype(filters),
-    total: prototype(filters).length,
-  });
+/** Comprueba la respuesta completa contra las reglas del catálogo aplicadas en memoria. */
+async function expectSameAsExample(path: string) {
+  expect(await api.request(path), path).toEqual(exampleAnswer(path));
 }
 
 describe('Búsqueda en el catálogo', () => {
   it('sin filtros entrega el catálogo publicado, con sus opciones', async () => {
-    const page = await search({});
-    expect(page).toEqual({
-      products: prototype(EMPTY_FILTERS),
-      page: 1,
-      pageSize: 24,
-      total: 14,
-      filters: {
-        types: facets.types.map(reference),
-        brands: facets.brands,
-        franchises: facets.franchises,
-        stores: data.stores.map(({ id, name }) => ({ id, name })),
-      },
-    });
+    await expectSameAsExample('/products');
+    expect(await search({})).toMatchObject({ page: 1, pageSize: 24, total: 14, filters: options });
   });
 
-  it('busca y filtra por tipo igual que el prototipo', async () => {
+  it('busca y filtra por tipo', async () => {
     const searches = ['', 'halcon', 'HALCÓN  milenario', 'rx-78-2', '1/144 gundam', 'grogu flocked', 'pop!', 'zzz'];
-    for (const q of searches) for (const type of ['', ...facets.types]) await expectSameAsPrototype({ q, type });
+    for (const q of searches) for (const type of ['', ...types]) await expectSameAsExample(searchPath({ q, type }));
   });
 
-  it('filtra por marca y franquicia igual que el prototipo', async () => {
-    for (const brand of facets.brands) await expectSameAsPrototype({ brand });
-    for (const franchise of facets.franchises) await expectSameAsPrototype({ franchise });
-    await expectSameAsPrototype({ brand: 'Funko', franchise: 'Star Wars' });
+  it('filtra por marca y franquicia', async () => {
+    for (const brand of options.brands) await expectSameAsExample(searchPath({ brand }));
+    for (const franchise of options.franchises) await expectSameAsExample(searchPath({ franchise }));
+    await expectSameAsExample(searchPath({ brand: 'Funko', franchise: 'Star Wars' }));
   });
 
-  it('combina tienda, precio y orden igual que el prototipo', async () => {
+  it('combina tienda, precio y orden', async () => {
     const ranges = [[null, null], [20_000, null], [null, 50_000], [13_990, 54_990], [50_000, 20_000], [0, 0]] as const;
     for (const store of ['', ...data.stores.map((s) => s.id)]) {
       for (const sort of SORT_ORDERS) {
-        for (const [minPrice, maxPrice] of ranges) await expectSameAsPrototype({ store, sort, minPrice, maxPrice });
+        for (const [minPrice, maxPrice] of ranges) await expectSameAsExample(searchPath({ store, sort, minPrice, maxPrice }));
       }
     }
   });
 
   it('trata % y _ como texto, no como comodines', async () => {
-    for (const q of ['%', '_', '100%', 'r_-78', '\\']) await expectSameAsPrototype({ q });
+    for (const q of ['%', '_', '100%', 'r_-78', '\\']) await expectSameAsExample(searchPath({ q }));
   });
 
   it('ignora los filtros que ya no son una opción', async () => {
     const all = await search({});
     const old = { type: 'Model kit', brand: 'Hot Wheels', franchise: 'Inexistente', store: 'cerrada' };
     expect(await search(old)).toEqual(all);
-    expect((await search({ ...old, store: 'mirax' })).total).toBe(prototype({ ...EMPTY_FILTERS, store: 'mirax' }).length);
+    expect(await search({ ...old, store: 'mirax' })).toEqual(await search({ store: 'mirax' }));
+    await expectSameAsExample(searchPath({ ...old, store: 'mirax' }));
   });
 
   it('reparte los resultados en páginas sin repetir ni perder productos', async () => {
     const pages = [];
-    for (const page of [1, 2, 3]) pages.push(await search({ page, pageSize: 5, sort: 'precio-asc' }));
+    for (const page of [1, 2, 3]) {
+      await expectSameAsExample(searchPath({ page, pageSize: 5, sort: 'precio-asc' }));
+      pages.push(await search({ page, pageSize: 5, sort: 'precio-asc' }));
+    }
     expect(pages.map((p) => p.products.length)).toEqual([5, 5, 4]);
-    expect(pages.flatMap((p) => p.products)).toEqual(prototype({ ...EMPTY_FILTERS, sort: 'precio-asc' }));
+    expect(pages.flatMap((p) => p.products)).toEqual((await search({ sort: 'precio-asc' })).products);
   });
 
   it('después de la última página entrega una lista vacía y el total correcto', async () => {
@@ -139,12 +113,7 @@ describe('Búsqueda en el catálogo', () => {
 
 describe('Ficha de un producto', () => {
   it('entrega todos sus datos, también los de un producto sin ofertas publicadas', async () => {
-    for (const { line, type, scale = null, edition = null, ...product } of data.products) {
-      expect(await api.request(`/products/${product.id}`)).toEqual({
-        status: 200,
-        body: { ...product, line: reference(line), type: reference(type), scale, edition },
-      });
-    }
+    for (const { id } of data.products) await expectSameAsExample(`/products/${id}`);
   });
 
   it('responde 404 si no existe', async () => {

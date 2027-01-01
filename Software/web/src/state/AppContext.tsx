@@ -1,5 +1,7 @@
 import { createContext, useContext, useEffect, useReducer, useRef, useState, type Dispatch, type ReactNode } from 'react';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { addOffer, type AddResult } from '@cotizador/shared/domain/quote';
+import { createQueryClient } from '../api/queries';
 import { checkEdit, reducer, type Action, type AppState, type CatalogEdit } from './reducer';
 import { loadSlice, loadState, saveSlice, STORAGE_KEYS, storedValue, type Slice } from './storage';
 import type { Result } from '@cotizador/shared/validation';
@@ -50,7 +52,9 @@ function useStoredSlice(slice: Slice, state: AppState, dispatch: Dispatch<Action
   return failed;
 }
 
+/** Da acceso a lo guardado en este navegador y a las respuestas de la API. */
 export function AppProvider({ children }: { children: ReactNode }) {
+  const [queryClient] = useState(createQueryClient);
   const [state, dispatch] = useReducer(reducer, undefined, loadState);
   const unsaved = {
     quote: useStoredSlice('quote', state, dispatch),
@@ -69,7 +73,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return checkEdit(state, edit);
   };
 
-  return <AppContext.Provider value={{ state, dispatch, addToQuote, editCatalog, unsaved }}>{children}</AppContext.Provider>;
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AppContext.Provider value={{ state, dispatch, addToQuote, editCatalog, unsaved }}>{children}</AppContext.Provider>
+    </QueryClientProvider>
+  );
 }
 
 export function useApp(): AppContextValue {

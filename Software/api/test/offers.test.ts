@@ -1,13 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createSeededDatabase, type TestDatabase } from '@cotizador/db/testing';
-import type { OfferDetail, OfferHistory } from '@cotizador/shared/api';
 import { createSeedData } from '@cotizador/shared/data/seed';
-import { offerHistory } from '@cotizador/shared/domain/history';
-import { hiddenReason, publishableOffers } from '@cotizador/shared/domain/publication';
+import { hiddenReason } from '@cotizador/shared/domain/publication';
+import { exampleAnswer } from '@cotizador/shared/testing';
 import { startApp, type RunningApp } from './start-app.ts';
 
 const data = createSeedData();
-const utc = (date: string) => new Date(date).toISOString();
 const notFound = (message: string) => ({ status: 404, body: { error: { code: 'no-encontrado', message } } });
 
 let db: TestDatabase;
@@ -22,20 +20,10 @@ afterAll(async () => {
 });
 
 describe('Ofertas de un producto', () => {
-  it('entrega las mismas que el prototipo, de menor a mayor precio', async () => {
+  it('entrega las publicadas, de menor a mayor precio', async () => {
     for (const product of data.products) {
-      const offers: OfferDetail[] = publishableOffers(data, product.id).map((o) => ({
-        id: o.id,
-        store: { id: o.store.id, name: o.store.name, kind: o.store.kind },
-        branch: o.branch && { id: o.branch.id, name: o.branch.name, commune: o.branch.commune },
-        price: o.price,
-        availability: o.availability,
-        seller: o.seller ?? null,
-        shippingInfo: o.shippingInfo ?? null,
-        url: o.url,
-        observedAt: utc(o.observedAt),
-      }));
-      expect(await api.request(`/products/${product.id}/offers`), product.name).toEqual({ status: 200, body: { offers } });
+      const path = `/products/${product.id}/offers`;
+      expect(await api.request(path), path).toEqual(exampleAnswer(path));
     }
   });
 
@@ -47,10 +35,9 @@ describe('Ofertas de un producto', () => {
 
 describe('Historial de una oferta', () => {
   it('entrega las observaciones de cada oferta publicada, de la más antigua a la más reciente', async () => {
-    for (const offer of data.offers.filter((o) => hiddenReason(o, data) === null)) {
-      const observations = offerHistory(data, offer.id).map((o) => ({ observedAt: utc(o.observedAt), price: o.price }));
-      const body: OfferHistory = { offerId: offer.id, observations };
-      expect(await api.request(`/offers/${offer.id}/history`), offer.id).toEqual({ status: 200, body });
+    for (const offer of data.offers) {
+      const path = `/offers/${offer.id}/history`;
+      expect(await api.request(path), path).toEqual(exampleAnswer(path));
     }
   });
 

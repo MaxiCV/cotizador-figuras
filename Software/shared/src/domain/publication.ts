@@ -60,11 +60,9 @@ function findBranch(offer: Offer, data: Lookup): Branch | undefined {
   return data.branches.find((b) => b.id === offer.branchId && b.storeId === offer.storeId);
 }
 
-/** Texto del ámbito de una oferta: nunca atribuye una oferta online a una sucursal. */
-function scopeLabel(offer: Offer, data: Lookup): string {
-  if (offer.branchId === null) return 'Online';
-  const branch = findBranch(offer, data);
-  return branch ? `${branch.name} (${branch.commune})` : 'Sucursal eliminada';
+/** Texto del ámbito de una oferta. Sin sucursal es online, y nunca se atribuye a una. */
+export function scopeLabel(branch: Pick<Branch, 'name' | 'commune'> | null): string {
+  return branch ? `${branch.name} (${branch.commune})` : 'Online';
 }
 
 /** Aplica las reglas de publicación: devuelve la oferta resuelta o el motivo por el que se oculta. */
@@ -81,7 +79,7 @@ function resolveOffer(offer: Offer, data: Lookup): PublishedOffer | HiddenReason
 
   if (price === null || !Number.isSafeInteger(price) || price <= 0) return 'sin-datos';
   if (availability === 'out_of_stock') return 'agotado';
-  return { ...offer, price, store, branch, scopeLabel: scopeLabel(offer, data) };
+  return { ...offer, price, store, branch, scopeLabel: scopeLabel(branch) };
 }
 
 /** Devuelve el motivo por el que una oferta no se publica, o `null` si es publicable. */
@@ -119,10 +117,11 @@ export function storeName(data: Lookup, storeId: string): string {
 export function adminOffers(data: CatalogData): AdminOfferView[] {
   return data.offers.map((offer) => {
     const reason = hiddenReason(offer, data);
+    const branch = offer.branchId === null ? null : findBranch(offer, data);
     return {
       ...offer,
       storeName: storeName(data, offer.storeId),
-      scopeLabel: scopeLabel(offer, data),
+      scopeLabel: branch === undefined ? 'Sucursal eliminada' : scopeLabel(branch),
       hiddenReason: reason,
       statusLabel: reason ? HIDDEN_REASON_LABEL[reason] : 'Publicada',
     };

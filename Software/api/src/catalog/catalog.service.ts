@@ -11,8 +11,7 @@ export class CatalogService {
 
   async search(search: CatalogSearch): Promise<CatalogPage> {
     const filters = await this.products.findOptions();
-    const facets = { ...filters, types: filters.types.map((type) => type.id) };
-    const { products, total } = await this.products.search(dropUnknownFilters(search, facets, filters.stores));
+    const { products, total } = await this.products.search(dropUnknownFilters(search, filters));
     return { products, page: search.page, pageSize: search.pageSize, total, filters };
   }
 

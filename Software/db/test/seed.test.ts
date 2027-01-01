@@ -1,8 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createSeedData } from '@cotizador/shared/data/seed';
-import { EMPTY_FILTERS, filterProducts, normalize } from '@cotizador/shared/domain/filters';
+import { EMPTY_FILTERS, normalize } from '@cotizador/shared/domain/filters';
 import { offerHistory } from '@cotizador/shared/domain/history';
 import { hiddenReason, publishableOffers } from '@cotizador/shared/domain/publication';
+import { searchExample } from '@cotizador/shared/testing';
 import { migrate } from '../src/migrate.ts';
 import { reset } from '../src/reset.ts';
 import { seed } from '../src/seed.ts';
@@ -80,7 +81,7 @@ describe('Base cargada con el ejemplo', () => {
        ORDER BY created_order`,
       [terms],
     );
-    expect(found).toEqual(filterProducts(data, { ...EMPTY_FILTERS, q }).map((r) => r.product.id));
+    expect(found).toEqual(searchExample(data, { ...EMPTY_FILTERS, q }).map((product) => product.id));
   });
 });
 
