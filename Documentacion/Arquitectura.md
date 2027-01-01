@@ -14,9 +14,10 @@ La evolución prevista es un backend modular NestJS, una base PostgreSQL con SQL
 | --- | --- |
 | `web` | `pages`, `components` y `state`: pantallas, elementos comunes y estado guardado en el navegador. Incluye Vite, Nginx y las pruebas. |
 | `shared` | `types`, `domain`, `validation` y `data`: modelo, reglas de negocio, validación y datos de ejemplo. No contiene React ni usa el navegador. |
+| `api` | API en NestJS: controladores, casos de uso y repositorios PostgreSQL. Véase [su guía](Api.md). |
 | `db` | Migraciones SQL, carga de los datos de ejemplo y pruebas sobre PostgreSQL. Véase [la base de datos](Base-de-datos.md). |
 
-La API y el recolector se agregarán como paquetes nuevos en la lista `workspaces` de `Software/package.json`, cada uno con su Dockerfile.
+El recolector se agregará como otro paquete en la lista `workspaces` de `Software/package.json`, con su Dockerfile.
 
 `shared` se consume como TypeScript, sin compilarlo antes: `import { computeQuote } from '@cotizador/shared/domain/quote'`. Vite y Vitest lo procesan como código propio, y Node.js 24 elimina los tipos al cargarlo. Así no hay una copia compilada que pueda quedar desactualizada ni un paso previo a `npm run dev` o `npm test`. A cambio, el paquete debe cumplir tres condiciones, que `npm run build` comprueba:
 
@@ -24,7 +25,7 @@ La API y el recolector se agregarán como paquetes nuevos en la lista `workspace
 - Solo se usa sintaxis de tipos que se pueda borrar: sin `enum`, `namespace` ni propiedades declaradas en el constructor.
 - No se usan tipos del DOM.
 
-La API necesita `module` y `moduleResolution` en `nodenext`. Su imagen debe incluir `shared/` como carpeta enlazada por npm: Node.js no elimina tipos en archivos ubicados dentro de `node_modules`.
+Quien lo use desde Node.js necesita `module` y `moduleResolution` en `nodenext`. Las imágenes incluyen `shared/` y `db/` como carpetas enlazadas por npm: Node.js no elimina tipos en archivos ubicados dentro de `node_modules`.
 
 ## Contexto
 
@@ -41,15 +42,15 @@ flowchart LR
 ```mermaid
 flowchart LR
     Navegador[Navegador] --> Frontend[Frontend: React y Nginx]
-    Frontend -. REST: etapa siguiente .-> API[API: NestJS]
-    API -. SQL .-> DB[(PostgreSQL)]
+    Frontend -->|/api| API[API: NestJS]
+    API -->|SQL| DB[(PostgreSQL)]
     Worker[Recolector: Node.js y TypeScript] -. Ingesta interna autenticada .-> API
     Tiendas[Fuentes externas] -. Consultas limitadas .-> Worker
 ```
 
-El Compose actual inicia solo `frontend`. También declara `db`, con su volumen y su comprobación de salud, que arranca con `npm run db:up` hasta que la API la use. En la siguiente etapa se incorporarán `api`, `collector` y la red privada. `compose.yaml` no publica el puerto de la base; `compose.dev.yaml` lo abre solo dentro del equipo de desarrollo. El frontend publicará la API bajo el mismo origen mediante proxy de Nginx.
+El Compose actual inicia `frontend`, `api` y `db`; falta `collector`. Solo `frontend` publica un puerto: Nginx sirve el sitio y reenvía `/api` a la API bajo el mismo origen. El sitio todavía no consulta la API. `compose.dev.yaml` abre además el puerto de la base, solo dentro del equipo de desarrollo.
 
-El inicio de API dependerá de `db` saludable y el recolector de API saludable. `depends_on` por sí solo no garantiza que una base esté lista; se utilizará `condition: service_healthy`. [Docker Compose](https://docs.docker.com/compose/how-tos/startup-order/).
+La API espera a que `db` esté saludable y aplica las migraciones pendientes antes de atender; el recolector esperará a la API. `depends_on` por sí solo no garantiza que una base esté lista, así que se usa `condition: service_healthy`. El sitio no espera a la API: si falta, sigue en pie y Nginx responde 503 en `/api`. [Docker Compose](https://docs.docker.com/compose/how-tos/startup-order/).
 
 ## Modelo conceptual
 
@@ -88,10 +89,13 @@ Las líneas y los tipos de producto son registros que edita el operador, no list
 
 La eliminación futura de tiendas/sucursales será lógica, para preservar relaciones históricas y poder revertirla. En el prototipo sus ofertas quedan conservadas pero no publicables.
 
-## API prevista, aún no implementada
+## Contrato de la API
+
+Implementado hasta ahora: `GET /api/v1/health` y las dos consultas públicas de tiendas. El resto es el diseño acordado.
 
 | Operación | Contrato mínimo |
 | --- | --- |
+| `GET /api/v1/health` | Responde 200 si la API y PostgreSQL pueden atender, o 503. La usa Docker Compose. |
 | `GET /api/v1/products` | Búsqueda, tipo, marca, franquicia, tienda, límites de precio, orden y página; solo productos con ofertas publicables. Incluye el resumen de cada tarjeta, el total y las opciones de los filtros. Véase [el detalle](#buscar-en-el-catálogo). |
 | `GET /api/v1/products/:id` | Características de una variante, aunque hoy no tenga ofertas publicables. |
 | `GET /api/v1/products/:id/offers` | Ofertas publicables por precio, con vendedor, ámbito y fecha de observación. |

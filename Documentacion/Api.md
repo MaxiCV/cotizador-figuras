@@ -1,0 +1,49 @@
+# API
+
+API REST en NestJS, en `Software/api`. Por ahora responde su estado y el directorio de tiendas, y el sitio todavía no la usa. El contrato completo está en [Arquitectura](Arquitectura.md#contrato-de-la-api).
+
+## Usarla en tu equipo
+
+Con Docker Desktop iniciado y las dependencias instaladas, desde `Software`:
+
+```powershell
+npm run db:up
+npm run db:migrate
+npm run db:seed
+npm run dev:api
+```
+
+Atiende en <http://127.0.0.1:3000/api/v1/stores>, solo desde tu equipo, y se recarga al guardar un archivo. `PORT` cambia el puerto. La conexión a PostgreSQL usa las mismas variables que [los comandos de la base](Base-de-datos.md#usarla-en-tu-equipo).
+
+`npm run test:api` ejecuta sus pruebas. Necesita la base iniciada con `npm run db:up` y crea bases desechables, sin tocar tus datos.
+
+## Estructura
+
+Cada módulo tiene su carpeta y separa las reglas de la tecnología. Este es el de tiendas, que sirve de modelo para los demás:
+
+| Archivo | Papel |
+| --- | --- |
+| `stores.controller.ts` | Recibe la petición HTTP y llama al caso de uso. No decide nada. |
+| `stores.service.ts` | Casos de uso. No sabe de HTTP ni de SQL, así que se prueba sin servidor ni base. |
+| `store.repository.ts` | Lo que los casos de uso necesitan del almacenamiento, sin decir cuál es. |
+| `postgres-store.repository.ts` | Lo implementa con SQL. |
+| `stores.module.ts` | Une las piezas y las entrega a NestJS. |
+
+Las entidades y las reglas de negocio vienen de `shared`, las mismas que usa el sitio. `configure-app.ts` reúne los ajustes comunes al servidor y a las pruebas.
+
+Para agregar un módulo, crea esos cinco archivos en su carpeta, súmalo a `imports` en `app.module.ts` y prueba sus rutas contra los datos de ejemplo, como en `test/stores.test.ts`.
+
+## Errores
+
+Un caso de uso avisa de un problema previsto con `throw new AppError('no-encontrado', 'Esa tienda ya no está registrada.')`. El código sale del contrato y el mensaje se muestra tal cual en pantalla. `ERROR_STATUS`, en `http/app-error.ts`, relaciona cada código con su estado HTTP: cada módulo agrega ahí los suyos.
+
+Lo demás se traduce solo:
+
+- Si PostgreSQL no responde, la API contesta 503 con `servicio-no-disponible` y se recupera cuando vuelve.
+- Cualquier otra falla responde 500 con `error-interno`, sin detalles. El detalle queda en el registro: `docker compose logs api`.
+
+## Detrás de Nginx
+
+En Compose la API no publica su puerto. Nginx le reenvía `/api/`, con la dirección real del visitante, y responde 503 con el mismo formato si no está disponible. Las rutas `/api/v1/internal`, reservadas para el recolector, no se alcanzan desde fuera.
+
+Al iniciar, el contenedor aplica las migraciones pendientes antes de atender.

@@ -1,6 +1,6 @@
 # Base de datos
 
-PostgreSQL 16 guarda el catálogo, las ofertas, su historial y las recolecciones. El esquema está escrito en migraciones SQL, en `Software/db/migrations`. La aplicación todavía no usa esta base: lo hará a través de la API.
+PostgreSQL 16 guarda el catálogo, las ofertas, su historial y las recolecciones. El esquema está escrito en migraciones SQL, en `Software/db/migrations`. Solo la usa la [API](Api.md), que en Docker Compose aplica las migraciones al iniciar. El sitio todavía trabaja con los datos de ejemplo del navegador.
 
 ## Usarla en tu equipo
 
