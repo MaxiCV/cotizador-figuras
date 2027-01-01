@@ -8,10 +8,22 @@ services:
       - "127.0.0.1:${FRONTEND_PORT:-8080}:80"
     restart: unless-stopped
 
+  # Sin puerto publicado: solo se llega a la API a través de Nginx.
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cotizador}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
   db:
     image: postgres:16-alpine
-    # La aplicación todavía no usa la base: solo arranca con «npm run db:up».
-    profiles: [db]
     environment:
       POSTGRES_DB: cotizador
       POSTGRES_USER: cotizador

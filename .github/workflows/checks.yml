@@ -21,9 +21,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm test
       - run: npm run build
-      - run: docker compose config --quiet
-      - run: docker build -f web/Dockerfile -t cotizador-frontend:ci .
-  db:
+  backend:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -36,6 +34,26 @@ jobs:
           cache: npm
           cache-dependency-path: Software/package-lock.json
       - run: npm ci --no-audit --no-fund
-      - run: npm run typecheck -w db
+      - run: npm run typecheck -w db -w api
+      - run: npm run build -w api
       - run: npm run db:up
       - run: npm run test:db
+      - run: npm run test:api
+  # Los servicios juntos, como los inicia cualquiera con Docker.
+  compose:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Software
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build -d --wait
+      - run: docker compose exec -T api node db/src/cli.ts seed
+      - name: El sitio y la API responden a través de Nginx
+        run: |
+          curl -fsS http://127.0.0.1:8080/health
+          curl -fsS -o /dev/null http://127.0.0.1:8080/cotizacion
+          curl -fsS http://127.0.0.1:8080/api/v1/health
+          curl -fsS http://127.0.0.1:8080/api/v1/stores | grep '"id":"mirax"'
+      - if: failure()
+        run: docker compose logs
