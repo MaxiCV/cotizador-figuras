@@ -5,6 +5,7 @@
   "description": "Prototipo navegable del comparador y cotizador de figuras y juguetes en Chile (datos ficticios).",
   "type": "module",
   "workspaces": [
+    "api",
     "db",
     "shared",
     "web"
@@ -16,6 +17,8 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test -w web --",
     "test:watch": "npm run test:watch -w web --",
+    "dev:api": "npm run dev -w api",
+    "test:api": "npm run test -w api --",
     "db:up": "docker compose -f compose.yaml -f compose.dev.yaml up -d --wait db",
     "db:migrate": "npm run migrate -w db",
     "db:seed": "npm run seed -w db",

@@ -2,16 +2,12 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import type { DatabaseError } from 'pg';
 import type { HiddenReason } from '@cotizador/shared/domain/publication';
 import { AVAILABILITIES, MATCH_STATUSES, STORE_KINDS } from '@cotizador/shared/types';
-import { migrate } from '../src/migrate.ts';
-import { seed } from '../src/seed.ts';
-import { createTestDatabase, silent, type TestDatabase } from './database.ts';
+import { createSeededDatabase, type TestDatabase } from '../src/testing.ts';
 
 let db: TestDatabase;
 
 beforeAll(async () => {
-  db = await createTestDatabase();
-  await migrate(db.client, silent);
-  await seed(db.client);
+  db = await createSeededDatabase();
 });
 afterAll(() => db?.drop());
 

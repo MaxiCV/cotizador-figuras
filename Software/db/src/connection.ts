@@ -12,7 +12,8 @@ if (existsSync(envFile)) process.loadEnvFile(envFile);
  */
 export function resolveDatabaseUrl(env: NodeJS.ProcessEnv): string {
   const password = encodeURIComponent(env.POSTGRES_PASSWORD || 'cotizador');
-  return env.DATABASE_URL || `postgres://cotizador:${password}@127.0.0.1:${env.DB_PORT || '5433'}/cotizador`;
+  const host = `${env.DB_HOST || '127.0.0.1'}:${env.DB_PORT || '5433'}`;
+  return env.DATABASE_URL || `postgres://cotizador:${password}@${host}/cotizador`;
 }
 
 export const databaseUrl = resolveDatabaseUrl(process.env);

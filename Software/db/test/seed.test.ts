@@ -6,15 +6,13 @@ import { hiddenReason, publishableOffers } from '@cotizador/shared/domain/public
 import { migrate } from '../src/migrate.ts';
 import { reset } from '../src/reset.ts';
 import { seed } from '../src/seed.ts';
-import { createTestDatabase, silent, type TestDatabase } from './database.ts';
+import { createSeededDatabase, silent, type TestDatabase } from '../src/testing.ts';
 
 const data = createSeedData();
 let db: TestDatabase;
 
 beforeAll(async () => {
-  db = await createTestDatabase();
-  await migrate(db.client, silent);
-  await seed(db.client);
+  db = await createSeededDatabase();
 });
 afterAll(() => db?.drop());
 

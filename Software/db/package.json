@@ -7,6 +7,9 @@
   "engines": {
     "node": ">=24"
   },
+  "exports": {
+    "./*": "./src/*.ts"
+  },
   "scripts": {
     "migrate": "node src/cli.ts migrate",
     "seed": "node src/cli.ts seed",
