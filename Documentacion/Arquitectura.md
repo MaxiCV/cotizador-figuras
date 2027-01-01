@@ -82,9 +82,9 @@ erDiagram
 
 Las ofertas marketplace deben diferenciar vendedor y publicación de origen; dos vendedores no comparten automáticamente precio, stock o historial. La clave de origen de una oferta es única y reúne cuatro datos: fuente (`source`, el sitio que lee un adaptador), identificador de la publicación (`publicationId`), vendedor y ámbito (`branchId`). Como vendedor y sucursal pueden ser `null`, la restricción usará `UNIQUE NULLS NOT DISTINCT`, disponible desde PostgreSQL 15; sin ella, dos ofertas online sin vendedor no se considerarían repetidas. Una tienda puede tener varias fuentes y cada fuente pertenece a una sola tienda. Los datos de ejemplo no traen estos campos: al cargarlos, `source` será el identificador de la tienda y `publicationId`, el de la oferta.
 
-Una publicación sin producto candidato queda pendiente con `productId = null`. Una restricción impide confirmar una oferta sin producto, por lo que nunca se publica y la regla actual no cambia. En `GET /api/v1/offers?ids=…` responde igual que un identificador desconocido. En `Software/src/types.ts`, `productId` pasará a admitir `null` cuando se conecte la API.
+Una publicación sin producto candidato queda pendiente con `productId = null`. Una restricción impide confirmar una oferta sin producto, por lo que nunca se publica y la regla actual no cambia. En `GET /api/v1/offers?ids=…` responde igual que un identificador desconocido. En `Software/shared/src/types.ts`, `productId` pasará a admitir `null` cuando se conecte la API.
 
-Las líneas y los tipos de producto son registros que edita el operador, no listas fijas del código. Cada producto los referencia por identificador y la API los entrega como `{ "id": "gundam", "name": "Gundam" }`, para que cambiar un nombre no rompa esa relación. Los cinco de cada lista actual se cargan con los datos de ejemplo. En `Software/src/types.ts`, `line` y `type` pasarán a tener esa forma cuando se conecte la API.
+Las líneas y los tipos de producto son registros que edita el operador, no listas fijas del código. Cada producto los referencia por identificador y la API los entrega como `{ "id": "gundam", "name": "Gundam" }`, para que cambiar un nombre no rompa esa relación. Los cinco de cada lista actual se cargan con los datos de ejemplo. En `Software/shared/src/types.ts`, `line` y `type` pasarán a tener esa forma cuando se conecte la API.
 
 La eliminación futura de tiendas/sucursales será lógica, para preservar relaciones históricas y poder revertirla. En el prototipo sus ofertas quedan conservadas pero no publicables.
 
@@ -116,7 +116,7 @@ El control de permisos se realizará en el backend con guards, nunca mediante el
 
 ### Convenciones
 
-- JSON en UTF-8 con los nombres de campo de `Software/src/types.ts`. Un dato opcional ausente se envía como `null`. Las fechas son ISO 8601 en UTC y los precios, enteros en CLP.
+- JSON en UTF-8 con los nombres de campo de `Software/shared/src/types.ts`. Un dato opcional ausente se envía como `null`. Las fechas son ISO 8601 en UTC y los precios, enteros en CLP.
 - Los identificadores son texto opaco de hasta 64 caracteres: minúsculas, dígitos y guiones. Los crea la API (`tienda-…`, `sucursal-…`, `producto-…`, `linea-…`, `tipo-…`, `oferta-…`, con un UUID) y los de ejemplo se conservan.
 - Las listas van dentro de un objeto, con el nombre del recurso: `{ "stores": […] }`. Las de `products`, `admin/products`, `admin/offers`, `admin/matches` y `admin/collection-runs` están paginadas: reciben `page`, desde 1, y `pageSize`, y agregan `page`, `pageSize` y `total`. El tamaño predeterminado es 24 y el máximo, 100. Una página posterior a la última responde 200 con la lista vacía y el total correcto.
 - Toda lista paginada tiene un orden completo, con un desempate fijo, para que un elemento no se repita ni falte entre páginas. Salvo que se indique otro, es el orden en que se crearon los elementos.
@@ -220,7 +220,7 @@ Los permisos se comprueban primero, luego los datos, después que exista lo que 
 }
 ```
 
-Las reglas son las de `Software/src/domain/filters.ts`, salvo que `type` recibe un identificador:
+Las reglas son las de `Software/shared/src/domain/filters.ts`, salvo que `type` recibe un identificador:
 
 | Parámetro | Regla |
 | --- | --- |
@@ -519,7 +519,7 @@ La respuesta es la ejecución tal como la verá el operador. `offersRead` lo cal
 
 ### Dónde se evalúa la publicación
 
-La regla se evalúa en TypeScript, con la función actual de `Software/src/domain/publication.ts`, y su resultado se guarda con la oferta en `hiddenReason`; `null` significa publicada. SQL filtra, cuenta y pagina con esa columna, sin repetir la regla. La función recibe solo tiendas y sucursales vigentes, por lo que la baja lógica no la modifica.
+La regla se evalúa en TypeScript, con la función actual de `Software/shared/src/domain/publication.ts`, y su resultado se guarda con la oferta en `hiddenReason`; `null` significa publicada. SQL filtra, cuenta y pagina con esa columna, sin repetir la regla. La función recibe solo tiendas y sucursales vigentes, por lo que la baja lógica no la modifica.
 
 El resultado se recalcula en la misma transacción que lo afecta:
 
