@@ -13,7 +13,7 @@ La evolución prevista es un backend modular NestJS, una base PostgreSQL con SQL
 | Paquete | Contenido |
 | --- | --- |
 | `web` | `pages`, `components` y `state`: pantallas, elementos comunes y estado guardado en el navegador. Incluye Vite, Nginx y las pruebas. |
-| `shared` | `types`, `domain`, `validation` y `data`: modelo, reglas de negocio, validación y datos de ejemplo. No contiene React ni usa el navegador. |
+| `shared` | `types`, `domain`, `validation`, `api` y `data`: modelo, reglas de negocio, validación, respuestas de la API y datos de ejemplo. No contiene React ni usa el navegador. |
 | `api` | API en NestJS: controladores, casos de uso y repositorios PostgreSQL. Véase [su guía](Api.md). |
 | `db` | Migraciones SQL, carga de los datos de ejemplo y pruebas sobre PostgreSQL. Véase [la base de datos](Base-de-datos.md). |
 
@@ -91,7 +91,7 @@ La eliminación futura de tiendas/sucursales será lógica, para preservar relac
 
 ## Contrato de la API
 
-Implementado hasta ahora: `GET /api/v1/health` y las dos consultas públicas de tiendas. El resto es el diseño acordado.
+Implementado hasta ahora: `GET /api/v1/health` y las consultas públicas de productos, ofertas, historial y tiendas, salvo `GET /api/v1/offers?ids=…`. El resto es el diseño acordado.
 
 | Operación | Contrato mínimo |
 | --- | --- |
@@ -122,7 +122,7 @@ El control de permisos se realizará en el backend con guards, nunca mediante el
 
 - JSON en UTF-8 con los nombres de campo de `Software/shared/src/types.ts`. Un dato opcional ausente se envía como `null`. Las fechas son ISO 8601 en UTC y los precios, enteros en CLP.
 - Los identificadores son texto opaco de hasta 64 caracteres: minúsculas, dígitos y guiones. Los crea la API (`tienda-…`, `sucursal-…`, `producto-…`, `linea-…`, `tipo-…`, `oferta-…`, con un UUID) y los de ejemplo se conservan.
-- Las listas van dentro de un objeto, con el nombre del recurso: `{ "stores": […] }`. Las de `products`, `admin/products`, `admin/offers`, `admin/matches` y `admin/collection-runs` están paginadas: reciben `page`, desde 1, y `pageSize`, y agregan `page`, `pageSize` y `total`. El tamaño predeterminado es 24 y el máximo, 100. Una página posterior a la última responde 200 con la lista vacía y el total correcto.
+- Las listas van dentro de un objeto, con el nombre del recurso: `{ "stores": […] }`. Las de `products`, `admin/products`, `admin/offers`, `admin/matches` y `admin/collection-runs` están paginadas: reciben `page`, desde 1, y `pageSize`, y agregan `page`, `pageSize` y `total`. El tamaño predeterminado es 24 y el máximo, 100; uno mayor responde 400. Una página posterior a la última responde 200 con la lista vacía y el total correcto.
 - Toda lista paginada tiene un orden completo, con un desempate fijo, para que un elemento no se repita ni falte entre páginas. Salvo que se indique otro, es el orden en que se crearon los elementos.
 - Un alta responde 201 y una edición 200, ambas con el recurso guardado. Una baja, una eliminación o un cierre de sesión responden 204, sin cuerpo.
 - `PUT` recibe todos los campos editables, como los envían los formularios. Si dos operadores editan lo mismo, queda la última escritura, sin aviso a quien guardó primero.

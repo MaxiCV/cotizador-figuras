@@ -38,7 +38,7 @@ docker compose up --build -d
 docker compose ps
 ```
 
-Inicia tres servicios: el sitio con Nginx, la API y PostgreSQL. Abrir [el prototipo local](http://127.0.0.1:8080). El sitio todavía usa los datos de ejemplo del navegador; la API se puede probar en [`/api/v1/stores`](http://127.0.0.1:8080/api/v1/stores). Su base empieza vacía y los datos de ejemplo se cargan con:
+Inicia tres servicios: el sitio con Nginx, la API y PostgreSQL. Abrir [el prototipo local](http://127.0.0.1:8080). El sitio todavía usa los datos de ejemplo del navegador; la API se puede probar en [`/api/v1/products`](http://127.0.0.1:8080/api/v1/products). Su base empieza vacía y los datos de ejemplo se cargan con:
 
 ```powershell
 docker compose exec api node db/src/cli.ts seed
@@ -65,7 +65,7 @@ La lista de cotización se guarda en el navegador y la base, en un volumen que s
 
 ## Límites de esta versión
 
-El sitio trabaja solo con los datos de ejemplo del navegador. La API ya funciona sobre PostgreSQL, pero por ahora entrega únicamente el directorio de tiendas. No hay autenticación real ni recolección automática. La administración se habilita con «Entrar a la demostración» y no representa una barrera de seguridad. Las URLs de ofertas llevan a la portada de cada tienda y no a una oferta comercial real. No hay pagos, reservas ni cálculo de despacho.
+El sitio trabaja solo con los datos de ejemplo del navegador. La API ya responde el catálogo, las fichas, las ofertas y las tiendas desde PostgreSQL, pero el sitio todavía no la consulta. No hay autenticación real ni recolección automática. La administración se habilita con «Entrar a la demostración» y no representa una barrera de seguridad. Las URLs de ofertas llevan a la portada de cada tienda y no a una oferta comercial real. No hay pagos, reservas ni cálculo de despacho.
 
 ## Organización y colaboración
 

@@ -55,5 +55,6 @@ jobs:
           curl -fsS -o /dev/null http://127.0.0.1:8080/cotizacion
           curl -fsS http://127.0.0.1:8080/api/v1/health
           curl -fsS http://127.0.0.1:8080/api/v1/stores | grep '"id":"mirax"'
+          curl -fsS 'http://127.0.0.1:8080/api/v1/products?q=1%2F144+rx-78-2' | grep '"total":2'
       - if: failure()
         run: docker compose logs

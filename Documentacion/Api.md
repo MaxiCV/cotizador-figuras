@@ -1,6 +1,6 @@
 # API
 
-API REST en NestJS, en `Software/api`. Por ahora responde su estado y el directorio de tiendas, y el sitio todavía no la usa. El contrato completo está en [Arquitectura](Arquitectura.md#contrato-de-la-api).
+API REST en NestJS, en `Software/api`. Ya responde las consultas públicas: catálogo, fichas, ofertas, historial y tiendas. El sitio todavía no la usa. El contrato completo está en [Arquitectura](Arquitectura.md#contrato-de-la-api).
 
 ## Usarla en tu equipo
 
@@ -13,7 +13,7 @@ npm run db:seed
 npm run dev:api
 ```
 
-Atiende en <http://127.0.0.1:3000/api/v1/stores>, solo desde tu equipo, y se recarga al guardar un archivo. `PORT` cambia el puerto. La conexión a PostgreSQL usa las mismas variables que [los comandos de la base](Base-de-datos.md#usarla-en-tu-equipo).
+Atiende en <http://127.0.0.1:3000/api/v1/products>, solo desde tu equipo, y se recarga al guardar un archivo. `PORT` cambia el puerto. La conexión a PostgreSQL usa las mismas variables que [los comandos de la base](Base-de-datos.md#usarla-en-tu-equipo).
 
 `npm run test:api` ejecuta sus pruebas. Necesita la base iniciada con `npm run db:up` y crea bases desechables, sin tocar tus datos.
 
@@ -29,7 +29,11 @@ Cada módulo tiene su carpeta y separa las reglas de la tecnología. Este es el 
 | `postgres-store.repository.ts` | Lo implementa con SQL. |
 | `stores.module.ts` | Une las piezas y las entrega a NestJS. |
 
-Las entidades y las reglas de negocio vienen de `shared`, las mismas que usa el sitio. `configure-app.ts` reúne los ajustes comunes al servidor y a las pruebas.
+Las entidades y las reglas de negocio vienen de `shared`, las mismas que usa el sitio. También los tipos de las respuestas, en `shared/src/api.ts`, para que la API y el sitio no puedan quedar distintos.
+
+Un módulo usa a otro solo a través de su servicio. Por ejemplo, ofertas pregunta a `CatalogService` si un producto existe; para eso, `catalog.module.ts` lo exporta. Si una operación recibe parámetros, un archivo aparte los valida, como `catalog-query.ts`.
+
+`configure-app.ts` reúne los ajustes comunes al servidor y a las pruebas.
 
 Para agregar un módulo, crea esos cinco archivos en su carpeta, súmalo a `imports` en `app.module.ts` y prueba sus rutas contra los datos de ejemplo, como en `test/stores.test.ts`.
 
