@@ -2,9 +2,9 @@
 
 ## Estado actual y arquitectura objetivo
 
-La versión actual es una SPA React/TypeScript servida por Vite en desarrollo y Nginx en Docker. Las funciones de publicación y cotización se utilizan tanto en las pantallas como en las pruebas.
+La versión actual es una SPA React/TypeScript, servida por Vite en desarrollo y Nginx en Docker, que lee el catálogo, las fichas y las tiendas de una API NestJS sobre PostgreSQL. La cotización y la administración todavía trabajan con una copia de los datos de ejemplo en el navegador.
 
-La evolución prevista es un backend modular NestJS, una base PostgreSQL con SQL y un recolector independiente en Node.js/TypeScript. Se conserva una API única para evitar complejidad de microservicios en un equipo de cuatro personas. Separar el recolector permite que una fuente lenta no bloquee las consultas públicas.
+La evolución prevista es pasar también esas dos partes a la API y agregar un recolector independiente en Node.js/TypeScript. Se conserva una API única para evitar complejidad de microservicios en un equipo de cuatro personas. Separar el recolector permite que una fuente lenta no bloquee las consultas públicas.
 
 ### Paquetes
 
@@ -12,8 +12,8 @@ La evolución prevista es un backend modular NestJS, una base PostgreSQL con SQL
 
 | Paquete | Contenido |
 | --- | --- |
-| `web` | `pages`, `components` y `state`: pantallas, elementos comunes y estado guardado en el navegador. Incluye Vite, Nginx y las pruebas. |
-| `shared` | `types`, `domain`, `validation`, `api` y `data`: modelo, reglas de negocio, validación, respuestas de la API y datos de ejemplo. No contiene React ni usa el navegador. |
+| `web` | `pages`, `components`, `api` y `state`: pantallas, elementos comunes, consultas a la API y estado guardado en el navegador. Incluye Vite, Nginx y las pruebas. |
+| `shared` | `types`, `domain`, `validation`, `api`, `data` y `testing`: modelo, reglas de negocio, validación, respuestas de la API, datos de ejemplo y apoyo para las pruebas. No contiene React ni usa el navegador. |
 | `api` | API en NestJS: controladores, casos de uso y repositorios PostgreSQL. Véase [su guía](Api.md). |
 | `db` | Migraciones SQL, carga de los datos de ejemplo y pruebas sobre PostgreSQL. Véase [la base de datos](Base-de-datos.md). |
 
@@ -26,6 +26,15 @@ El recolector se agregará como otro paquete en la lista `workspaces` de `Softwa
 - No se usan tipos del DOM.
 
 Quien lo use desde Node.js necesita `module` y `moduleResolution` en `nodenext`. Las imágenes incluyen `shared/` y `db/` como carpetas enlazadas por npm: Node.js no elimina tipos en archivos ubicados dentro de `node_modules`.
+
+### Cómo consulta el sitio a la API
+
+- `web/src/api/client.ts` hace la petición y convierte cualquier falla en un `ApiError`, con el `code` y el `message` del [contrato](#errores). También si responde otro servidor, sin la API detrás.
+- `web/src/api/queries.ts` reúne las consultas, una por cada cosa que muestra una pantalla. Usan [TanStack Query](https://tanstack.com/query/latest), que guarda las respuestas, cancela las que ya no sirven y evita que una búsqueda antigua reemplace a la actual.
+- Una respuesta vale un minuto: volver a una pantalla la muestra al instante. Una falla se reintenta una vez; después, `LoadStatus` explica qué no se pudo cargar y ofrece reintentar.
+- La URL decide qué se busca. Lo que se escribe llega a ella tras una pausa de 300 ms, con Enter o al salir del campo, para no consultar en cada tecla.
+
+Las pruebas del sitio no necesitan la API. `shared/src/testing.ts` calcula en memoria lo que ella debe responder con los datos de ejemplo, y las pruebas de la API comprueban que PostgreSQL responda lo mismo. Si cambia una respuesta, se cambia en los dos lados o alguna prueba falla.
 
 ## Contexto
 
@@ -48,7 +57,7 @@ flowchart LR
     Tiendas[Fuentes externas] -. Consultas limitadas .-> Worker
 ```
 
-El Compose actual inicia `frontend`, `api` y `db`; falta `collector`. Solo `frontend` publica un puerto: Nginx sirve el sitio y reenvía `/api` a la API bajo el mismo origen. El sitio todavía no consulta la API. `compose.dev.yaml` abre además el puerto de la base, solo dentro del equipo de desarrollo. `compose.prod.yaml` agrega un [túnel de Cloudflare](Despliegue.md), que publica el sitio sin abrir puertos en el servidor.
+El Compose actual inicia `frontend`, `api` y `db`; falta `collector`. Solo `frontend` publica un puerto: Nginx sirve el sitio y reenvía `/api` a la API bajo el mismo origen. `compose.dev.yaml` abre además el puerto de la base, solo dentro del equipo de desarrollo. `compose.prod.yaml` agrega un [túnel de Cloudflare](Despliegue.md), que publica el sitio sin abrir puertos en el servidor.
 
 La API espera a que `db` esté saludable y aplica las migraciones pendientes antes de atender; el recolector esperará a la API. `depends_on` por sí solo no garantiza que una base esté lista, así que se usa `condition: service_healthy`. El sitio no espera a la API: si falta, sigue en pie y Nginx responde 503 en `/api`. [Docker Compose](https://docs.docker.com/compose/how-tos/startup-order/).
 
@@ -83,9 +92,9 @@ erDiagram
 
 Las ofertas marketplace deben diferenciar vendedor y publicación de origen; dos vendedores no comparten automáticamente precio, stock o historial. La clave de origen de una oferta es única y reúne cuatro datos: fuente (`source`, el sitio que lee un adaptador), identificador de la publicación (`publicationId`), vendedor y ámbito (`branchId`). Como vendedor y sucursal pueden ser `null`, la restricción usará `UNIQUE NULLS NOT DISTINCT`, disponible desde PostgreSQL 15; sin ella, dos ofertas online sin vendedor no se considerarían repetidas. Una tienda puede tener varias fuentes y cada fuente pertenece a una sola tienda. Los datos de ejemplo no traen estos campos: al cargarlos, `source` será el identificador de la tienda y `publicationId`, el de la oferta.
 
-Una publicación sin producto candidato queda pendiente con `productId = null`. Una restricción impide confirmar una oferta sin producto, por lo que nunca se publica y la regla actual no cambia. En `GET /api/v1/offers?ids=…` responde igual que un identificador desconocido. En `Software/shared/src/types.ts`, `productId` pasará a admitir `null` cuando se conecte la API.
+Una publicación sin producto candidato queda pendiente con `productId = null`. Una restricción impide confirmar una oferta sin producto, por lo que nunca se publica y la regla actual no cambia. En `GET /api/v1/offers?ids=…` responde igual que un identificador desconocido. En `Software/shared/src/types.ts`, `productId` pasará a admitir `null` cuando la administración use la API.
 
-Las líneas y los tipos de producto son registros que edita el operador, no listas fijas del código. Cada producto los referencia por identificador y la API los entrega como `{ "id": "gundam", "name": "Gundam" }`, para que cambiar un nombre no rompa esa relación. Los cinco de cada lista actual se cargan con los datos de ejemplo. En `Software/shared/src/types.ts`, `line` y `type` pasarán a tener esa forma cuando se conecte la API.
+Las líneas y los tipos de producto son registros que edita el operador, no listas fijas del código. Cada producto los referencia por identificador y la API los entrega como `{ "id": "gundam", "name": "Gundam" }`, para que cambiar un nombre no rompa esa relación. Los cinco de cada lista actual se cargan con los datos de ejemplo. En `Software/shared/src/types.ts`, que describe los datos de ejemplo, `line` y `type` siguen siendo solo nombres hasta que la administración use la API.
 
 La eliminación futura de tiendas/sucursales será lógica, para preservar relaciones históricas y poder revertirla. En el prototipo sus ofertas quedan conservadas pero no publicables.
 
@@ -224,7 +233,7 @@ Los permisos se comprueban primero, luego los datos, después que exista lo que 
 }
 ```
 
-Las reglas son las de `Software/shared/src/domain/filters.ts`, salvo que `type` recibe un identificador:
+Estas son las reglas de cada parámetro:
 
 | Parámetro | Regla |
 | --- | --- |
@@ -239,7 +248,7 @@ Las reglas son las de `Software/shared/src/domain/filters.ts`, salvo que `type` 
 - `relevancia` es hoy el orden del catálogo, sin puntaje por coincidencia. La base necesita guardar ese orden, que también desempata los demás.
 - `filters` se calcula sobre todo el catálogo, sin aplicar la búsqueda ni los filtros. Tipos, marcas y franquicias salen de los productos con ofertas publicables, en orden alfabético; `stores` trae todas las tiendas activas.
 - Un tipo, marca, franquicia o tienda que ya no es una opción se ignora, como hace `dropUnknownFilters` con los enlaces antiguos. Un número o un orden mal formado responde 400; el frontend ya los corrige al leer su propia URL.
-- La URL del navegador conserva sus parámetros en español (`tipo`, `marca`, `orden`) y el frontend los traduce. `tipo` pasa a llevar el identificador, así que un enlace antiguo con el nombre pierde ese filtro. Al cambiar la búsqueda, un filtro o el orden, vuelve a la página 1.
+- La URL del navegador usa parámetros en español (`tipo`, `marca`, `orden`, `pagina`) y el frontend los traduce. `tipo` lleva el identificador, así que un enlace antiguo con el nombre pierde ese filtro. Al cambiar la búsqueda, un filtro o el orden, vuelve a la página 1.
 - Para buscar igual en SQL, cada producto guarda su texto ya normalizado con la misma función `normalize`. Ese texto incluye el nombre de la línea: cambiarlo actualiza sus productos en la misma transacción. Los caracteres `%` y `_` de la búsqueda se tratan como texto.
 
 La ficha usa tres operaciones más. `GET /api/v1/products/:id` devuelve el producto completo y responde 404 solo si no existe: así funcionan los enlaces de una cotización con ofertas retiradas. `GET /api/v1/products/:id/offers` devuelve `{ "offers": […] }`, vacía si ninguna es publicable; cada oferta trae los campos del ejemplo siguiente salvo `status` y `product`. `GET /api/v1/offers/:id/history` devuelve las observaciones de la más antigua a la más reciente:
@@ -540,12 +549,11 @@ Alternativa considerada: una vista SQL siempre estaría al día, pero obligaría
 
 ### Pantallas y operaciones
 
-Cada pantalla y acción del prototipo tiene su operación. Las rutas omiten `/api/v1`.
+Cada pantalla y acción del prototipo tiene su operación. Ya la usan el catálogo, la ficha y las tiendas. Las rutas omiten `/api/v1`.
 
 | Pantalla | Acción actual | Operación |
 | --- | --- | --- |
 | Todas | Contador de unidades y aviso de ofertas no disponibles | `GET /offers?ids=…`, en grupos de hasta 100; las unidades se suman en el navegador |
-| Todas | Restablecer datos de ejemplo | Ninguna: el botón se retira. La lista se vacía desde «Mi cotización» y el catálogo de ejemplo se repone con un comando de desarrollo |
 | Catálogo | Buscar, filtrar, ordenar y limpiar filtros | `GET /products` |
 | Catálogo | Opciones de los filtros, total y datos de las tarjetas | `GET /products`, en la misma respuesta |
 | Ficha | Ver la variante | `GET /products/:id` |
@@ -560,6 +568,7 @@ Cada pantalla y acción del prototipo tiene su operación. Las rutas omiten `/ap
 | Administración | Entrar | `POST /session`; el botón actual pasa a ser un formulario |
 | Administración | Salir | `DELETE /session` |
 | Administración | Ver los conteos del encabezado | `GET /admin/summary` |
+| Administración | Restablecer datos de ejemplo | Ninguna: el botón se retira cuando esta sección use la API. La lista se vacía desde «Mi cotización» y el catálogo de ejemplo se repone con un comando de desarrollo |
 | Admin: Tiendas | Listar, crear, editar y eliminar | `GET` y `POST /admin/stores`; `PUT` y `DELETE /admin/stores/:id` |
 | Admin: Sucursales | Listar, crear, editar y eliminar | `GET` y `POST /admin/branches`; `PUT` y `DELETE /admin/branches/:id` |
 | Admin: Sucursales | Elegir la tienda de una sucursal nueva | `GET /admin/stores` |
@@ -570,7 +579,7 @@ Cada pantalla y acción del prototipo tiene su operación. Las rutas omiten `/ap
 | Admin: Ofertas e historial | Listar todas con su estado | `GET /admin/offers` |
 | Admin: Ofertas e historial | Abrir el historial de una oferta | `GET /offers/:id/history`, con sesión |
 
-Operaciones sin pantalla en el prototipo: crear y editar productos, administrar líneas y tipos, y recuperar tiendas y sucursales, que necesitan secciones nuevas en el panel; y las dos rutas `/internal`, que usa el recolector. La paginación también requiere controles nuevos en el catálogo y en las listas del operador.
+Operaciones sin pantalla en el prototipo: crear y editar productos, administrar líneas y tipos, y recuperar tiendas y sucursales, que necesitan secciones nuevas en el panel; y las dos rutas `/internal`, que usa el recolector. La paginación también requiere controles nuevos en las listas del operador.
 
 ## Flujo previsto de recolección y publicación
 

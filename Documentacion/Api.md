@@ -1,6 +1,6 @@
 # API
 
-API REST en NestJS, en `Software/api`. Ya responde las consultas públicas: catálogo, fichas, ofertas, historial y tiendas. El sitio todavía no la usa. El contrato completo está en [Arquitectura](Arquitectura.md#contrato-de-la-api).
+API REST en NestJS, en `Software/api`. Ya responde las consultas públicas: catálogo, fichas, ofertas, historial y tiendas, que son [las que usa el sitio](Arquitectura.md#cómo-consulta-el-sitio-a-la-api). El contrato completo está en [Arquitectura](Arquitectura.md#contrato-de-la-api).
 
 ## Usarla en tu equipo
 
@@ -13,7 +13,9 @@ npm run db:seed
 npm run dev:api
 ```
 
-Atiende en <http://127.0.0.1:3000/api/v1/products>, solo desde tu equipo, y se recarga al guardar un archivo. `PORT` cambia el puerto. La conexión a PostgreSQL usa las mismas variables que [los comandos de la base](Base-de-datos.md#usarla-en-tu-equipo).
+Atiende en <http://127.0.0.1:3000/api/v1/products>, solo desde tu equipo, y se recarga al guardar un archivo. La conexión a PostgreSQL usa las mismas variables que [los comandos de la base](Base-de-datos.md#usarla-en-tu-equipo).
+
+El sitio que inicia `npm run dev` usa la API de Docker. Para que use esta, agrega `API_PORT=3000` a `Software/.env` y vuelve a iniciarlo. Con otro número cambia también el puerto de la API. Sirve si el 3000 está ocupado o si Windows lo tiene reservado, lo que se reconoce por el error `EACCES`.
 
 `npm run test:api` ejecuta sus pruebas. Necesita la base iniciada con `npm run db:up` y crea bases desechables, sin tocar tus datos.
 
@@ -35,7 +37,7 @@ Un módulo usa a otro solo a través de su servicio. Por ejemplo, ofertas pregun
 
 `configure-app.ts` reúne los ajustes comunes al servidor y a las pruebas.
 
-Para agregar un módulo, crea esos cinco archivos en su carpeta, súmalo a `imports` en `app.module.ts` y prueba sus rutas contra los datos de ejemplo, como en `test/stores.test.ts`.
+Para agregar un módulo, crea esos cinco archivos en su carpeta, súmalo a `imports` en `app.module.ts` y prueba sus rutas contra los datos de ejemplo, como en `test/stores.test.ts`. Si el sitio las va a consultar, agrega su respuesta a `shared/src/testing.ts`: las pruebas del sitio la usan en lugar del servidor.
 
 ## Errores
 

@@ -56,6 +56,12 @@ git pull
 docker compose up --build -d --wait
 ```
 
+## La dirección anterior
+
+El prototipo estuvo primero en `cotizador-figuras.pages.dev`, en Cloudflare Pages, que sigue conectado al repositorio y no tiene API. Por eso, al compilar `main` ahí, el sitio solo lleva a [highfig.me](https://highfig.me); la redirección está en `web/vite.config.ts`.
+
+Cada pull request conserva su vista previa, pero sin API: el catálogo, las fichas y las tiendas muestran que no se pudieron cargar. Para revisar un cambio con datos hay que usar Docker.
+
 ## Cuidados
 
 - **El token es un secreto.** Cualquiera que lo tenga puede conectar otro servidor al mismo dominio. Si se filtra, se reemplaza en el panel con **Rotate token**.
