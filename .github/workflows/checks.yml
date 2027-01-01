@@ -58,3 +58,37 @@ jobs:
           curl -fsS 'http://127.0.0.1:8080/api/v1/products?q=1%2F144+rx-78-2' | grep '"total":2'
       - if: failure()
         run: docker compose logs
+  # La entrada de producción, sin conectarse a Cloudflare: las peticiones salen desde la red del túnel.
+  tunnel:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Software
+    env:
+      COMPOSE_FILE: compose.yaml:compose.prod.yaml
+      COMPOSE_PROJECT_NAME: prueba
+      POSTGRES_PASSWORD: prueba
+      TUNNEL_TOKEN: prueba
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build -d --wait frontend
+      # En el lugar de la API, un servidor que responde con los encabezados que recibe.
+      - run: >-
+          docker run -d --name espejo --network prueba_default --network-alias api node:24-alpine
+          node -e "require('http').createServer((req, res) => res.end(JSON.stringify(req.headers))).listen(3000)"
+      - name: Nginx reconoce al visitante solo si llega por el túnel
+        run: |
+          visita=(curl -fsS -m 10 --retry 5 -H 'CF-Connecting-IP: 203.0.113.7' -H 'X-Forwarded-Proto: https')
+          docker run --rm --network prueba_tunnel nginx:1.28-alpine "${visita[@]}" http://frontend/api/v1/ | tee recibido
+          grep '"x-forwarded-for":"203.0.113.7"' recibido
+          grep '"x-forwarded-proto":"https"' recibido
+          "${visita[@]}" http://127.0.0.1:8080/api/v1/ | tee recibido
+          grep '"x-forwarded-proto":"http"' recibido
+          if grep '"x-forwarded-for":"203.0.113.7"' recibido; then exit 1; fi
+      - name: El túnel no alcanza a la API
+        run: |
+          direccion=$(docker inspect -f '{{.NetworkSettings.Networks.prueba_default.IPAddress}}' espejo)
+          docker run --rm --network prueba_default nginx:1.28-alpine curl -fsS -m 5 "http://$direccion:3000"
+          if docker run --rm --network prueba_tunnel nginx:1.28-alpine curl -fsS -m 5 "http://$direccion:3000"; then exit 1; fi
+      - if: failure()
+        run: docker compose logs

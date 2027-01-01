@@ -48,7 +48,7 @@ flowchart LR
     Tiendas[Fuentes externas] -. Consultas limitadas .-> Worker
 ```
 
-El Compose actual inicia `frontend`, `api` y `db`; falta `collector`. Solo `frontend` publica un puerto: Nginx sirve el sitio y reenvía `/api` a la API bajo el mismo origen. El sitio todavía no consulta la API. `compose.dev.yaml` abre además el puerto de la base, solo dentro del equipo de desarrollo.
+El Compose actual inicia `frontend`, `api` y `db`; falta `collector`. Solo `frontend` publica un puerto: Nginx sirve el sitio y reenvía `/api` a la API bajo el mismo origen. El sitio todavía no consulta la API. `compose.dev.yaml` abre además el puerto de la base, solo dentro del equipo de desarrollo. `compose.prod.yaml` agrega un [túnel de Cloudflare](Despliegue.md), que publica el sitio sin abrir puertos en el servidor.
 
 La API espera a que `db` esté saludable y aplica las migraciones pendientes antes de atender; el recolector esperará a la API. `depends_on` por sí solo no garantiza que una base esté lista, así que se usa `condition: service_healthy`. El sitio no espera a la API: si falta, sigue en pie y Nginx responde 503 en `/api`. [Docker Compose](https://docs.docker.com/compose/how-tos/startup-order/).
 
@@ -321,7 +321,7 @@ La lista vive en el navegador y solo contiene identificadores y cantidades. Al a
 - Nginx escribe la dirección real en `X-Forwarded-For` y reemplaza lo que traiga la petición: `proxy_set_header X-Forwarded-For $remote_addr;`. Se evita `$proxy_add_x_forwarded_for`, que conserva lo que haya escrito el visitante.
 - La API confía en un solo salto, con `app.set('trust proxy', 1)`, y lee la dirección en `req.ip`. [Express detrás de un proxy](https://expressjs.com/en/guide/behind-proxies).
 - La API no publica su puerto fuera de Compose. Si se pudiera llegar a ella sin pasar por Nginx, bastaría inventar una dirección en cada intento para evitar el límite.
-- Si se agrega otro intermediario delante de Nginx, como Cloudflare, Nginx debe reconocerlo con [`set_real_ip_from`](https://nginx.org/en/docs/http/ngx_http_realip_module.html). De lo contrario, los visitantes volverían a compartir direcciones.
+- En producción, las peticiones llegan a Nginx desde el [túnel de Cloudflare](Despliegue.md), también con una misma dirección. Nginx toma la del visitante de `CF-Connecting-IP`, con [`set_real_ip_from`](https://nginx.org/en/docs/http/ngx_http_realip_module.html), y el protocolo de `X-Forwarded-Proto`. Solo lo hace si la petición viene de la red del túnel.
 
 ### Tiendas, sucursales y productos
 
