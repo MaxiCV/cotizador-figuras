@@ -1,0 +1,33 @@
+# Publica el sitio en Internet por un túnel de Cloudflare, sin abrir puertos en el servidor.
+# Los pasos están en Documentacion/Despliegue.md.
+services:
+  frontend:
+    networks: [default, tunnel]
+
+  api:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
+
+  db:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
+
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.2
+    command: tunnel run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Define TUNNEL_TOKEN en .env}
+    # Sus rutas se editan en el panel de Cloudflare, fuera de Git. En una red aparte con Nginx,
+    # ninguna puede llegar directo a la API ni a la base.
+    networks: [tunnel]
+    depends_on:
+      frontend:
+        condition: service_healthy
+    restart: unless-stopped
+
+networks:
+  tunnel:
+    ipam:
+      config:
+        # Fuera de los rangos que Docker asigna solo. Nginx confía en esta red: web/nginx.conf.
+        - subnet: 172.16.250.0/24
