@@ -14,6 +14,7 @@ La evolución prevista es un backend modular NestJS, una base PostgreSQL con SQL
 | --- | --- |
 | `web` | `pages`, `components` y `state`: pantallas, elementos comunes y estado guardado en el navegador. Incluye Vite, Nginx y las pruebas. |
 | `shared` | `types`, `domain`, `validation` y `data`: modelo, reglas de negocio, validación y datos de ejemplo. No contiene React ni usa el navegador. |
+| `db` | Migraciones SQL, carga de los datos de ejemplo y pruebas sobre PostgreSQL. Véase [la base de datos](Base-de-datos.md). |
 
 La API y el recolector se agregarán como paquetes nuevos en la lista `workspaces` de `Software/package.json`, cada uno con su Dockerfile.
 
@@ -46,7 +47,7 @@ flowchart LR
     Tiendas[Fuentes externas] -. Consultas limitadas .-> Worker
 ```
 
-Solo `frontend` se declara como servicio ejecutable en el Compose actual. En la siguiente etapa se incorporarán `api`, `collector` y `db`, red privada, volumen PostgreSQL y comprobaciones de salud. La base no expondrá su puerto fuera de la red de Compose. El frontend publicará la API bajo el mismo origen mediante proxy de Nginx.
+El Compose actual inicia solo `frontend`. También declara `db`, con su volumen y su comprobación de salud, que arranca con `npm run db:up` hasta que la API la use. En la siguiente etapa se incorporarán `api`, `collector` y la red privada. `compose.yaml` no publica el puerto de la base; `compose.dev.yaml` lo abre solo dentro del equipo de desarrollo. El frontend publicará la API bajo el mismo origen mediante proxy de Nginx.
 
 El inicio de API dependerá de `db` saludable y el recolector de API saludable. `depends_on` por sí solo no garantiza que una base esté lista; se utilizará `condition: service_healthy`. [Docker Compose](https://docs.docker.com/compose/how-tos/startup-order/).
 

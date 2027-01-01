@@ -41,11 +41,15 @@ export function normalize(text: string): string {
     .trim();
 }
 
+/** Texto en el que se busca un producto, ya normalizado. La base de datos guarda este mismo texto. */
+export function searchText(product: Product): string {
+  const { name, brand, franchise, model, line, edition, scale } = product;
+  return normalize([name, brand, franchise, model, line, edition ?? '', scale ?? ''].join(' '));
+}
+
 function matchesQuery(product: Product, q: string): boolean {
   if (!q) return true;
-  const haystack = normalize(
-    [product.name, product.brand, product.franchise, product.model, product.line, product.edition ?? '', product.scale ?? ''].join(' '),
-  );
+  const haystack = searchText(product);
   return normalize(q)
     .split(/\s+/)
     .every((term) => haystack.includes(term));

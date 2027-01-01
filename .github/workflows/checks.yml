@@ -1,4 +1,4 @@
-name: Validación del frontend
+name: Validación
 on:
   push:
     branches: [main]
@@ -23,3 +23,19 @@ jobs:
       - run: npm run build
       - run: docker compose config --quiet
       - run: docker build -f web/Dockerfile -t cotizador-frontend:ci .
+  db:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Software
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: Software/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck -w db
+      - run: npm run db:up
+      - run: npm run test:db
