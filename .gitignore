@@ -2,11 +2,11 @@
 Entregas/
 
 # Dependencias y resultados reproducibles
-Software/node_modules/
-Software/dist/
-Software/coverage/
-Software/*.tsbuildinfo
-Software/.vite/
+Software/**/node_modules/
+Software/**/dist/
+Software/**/coverage/
+Software/**/*.tsbuildinfo
+Software/**/.vite/
 Software/.docker-local/
 *.log
 .env
