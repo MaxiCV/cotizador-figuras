@@ -17,6 +17,12 @@ describe('Recorridos del prototipo', () => {
     mount(path);
     expect(screen.getByRole('note')).toHaveTextContent('Prototipo con datos ficticios');
   });
+  it('vuelve al catálogo desde la marca HighFig', async () => {
+    const user = userEvent.setup();
+    mount('/tiendas');
+    await user.click(screen.getByRole('link', { name: /^HighFig/ }));
+    expect(screen.getByRole('heading', { name: 'Catálogo de figuras y juguetes' })).toBeInTheDocument();
+  });
   it('busca, compara, cotiza con cantidad y conserva la lista al recargar', async () => {
     const user = userEvent.setup();
     const view = mount();

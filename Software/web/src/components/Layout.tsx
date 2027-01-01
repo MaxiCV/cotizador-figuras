@@ -31,13 +31,10 @@ export function Layout() {
       </div>
       <header className="site-header">
         <div className="container header-inner">
-          <Link to="/" className="brand" aria-label="Cotizador de Figuras Chile, ir al catálogo">
-            <span className="brand-mark" aria-hidden="true">
-              F
-            </span>
-            <span>
-              Cotizador de Figuras <span className="brand-country">Chile</span>
-            </span>
+          <Link to="/" className="brand" aria-label="HighFig, ir al catálogo">
+            {/* El mismo archivo que usa la pestaña: así el símbolo no puede diferir entre ambos. */}
+            <img className="brand-mark" src="/favicon.svg" alt="" width="45" height="45" />
+            HighFig
           </Link>
           <nav aria-label="Principal">
             <ul className="nav-list">
