@@ -1,7 +1,12 @@
 import type { CatalogData, Product, Store } from '../types.ts';
 import { publishableOffers, visibleProducts, type PublishedOffer } from './publication.ts';
 
-export type SortOrder = 'relevancia' | 'precio-asc' | 'precio-desc' | 'nombre';
+export const SORT_ORDERS = ['relevancia', 'precio-asc', 'precio-desc', 'nombre'] as const;
+export type SortOrder = (typeof SORT_ORDERS)[number];
+
+export function isSortOrder(value: string): value is SortOrder {
+  return (SORT_ORDERS as readonly string[]).includes(value);
+}
 
 export interface CatalogFilters {
   q: string;
@@ -47,12 +52,14 @@ export function searchText(product: Product): string {
   return normalize([name, brand, franchise, model, line, edition ?? '', scale ?? ''].join(' '));
 }
 
+/** Términos de una búsqueda, ya normalizados. Un producto debe contenerlos todos. */
+export function searchTerms(q: string): string[] {
+  return normalize(q).split(/\s+/).filter(Boolean);
+}
+
 function matchesQuery(product: Product, q: string): boolean {
-  if (!q) return true;
   const haystack = searchText(product);
-  return normalize(q)
-    .split(/\s+/)
-    .every((term) => haystack.includes(term));
+  return searchTerms(q).every((term) => haystack.includes(term));
 }
 
 /** Aplica búsqueda, filtros y orden sobre los productos visibles. */
@@ -119,7 +126,7 @@ export function filtersFromParams(params: URLSearchParams): CatalogFilters {
     const n = Number(raw);
     return Number.isFinite(n) && n >= 0 ? Math.round(n) : null;
   };
-  const sort = params.get('orden') as SortOrder | null;
+  const sort = params.get('orden') ?? '';
   return {
     q: params.get('q') ?? '',
     type: params.get('tipo') ?? '',
@@ -128,7 +135,7 @@ export function filtersFromParams(params: URLSearchParams): CatalogFilters {
     store: params.get('tienda') ?? '',
     minPrice: num('min'),
     maxPrice: num('max'),
-    sort: sort && ['relevancia', 'precio-asc', 'precio-desc', 'nombre'].includes(sort) ? sort : 'relevancia',
+    sort: isSortOrder(sort) ? sort : 'relevancia',
   };
 }
 
@@ -136,7 +143,7 @@ export function filtersFromParams(params: URLSearchParams): CatalogFilters {
  * Descarta los filtros que ya no son una opción, como la tienda de un enlace antiguo que después se eliminó.
  * Si se aplicaran, la página diría «Todas» y no mostraría ningún producto.
  */
-export function dropUnknownFilters(filters: CatalogFilters, facets: Facets, stores: Store[]): CatalogFilters {
+export function dropUnknownFilters<T extends CatalogFilters>(filters: T, facets: Facets, stores: Pick<Store, 'id'>[]): T {
   const known = (value: string, options: string[]) => (options.includes(value) ? value : '');
   return {
     ...filters,
