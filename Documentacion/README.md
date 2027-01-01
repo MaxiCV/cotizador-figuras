@@ -14,7 +14,7 @@ npm ci
 npm run dev
 ```
 
-Vite informa la URL disponible; el puerto predeterminado es 5173. Si está ocupado:
+`Software` reúne varios paquetes con npm workspaces: todos los comandos se ejecutan desde esa carpeta y una sola instalación los cubre. Vite informa la URL disponible; el puerto predeterminado es 5173. Si está ocupado:
 
 ```powershell
 npm run dev -- --host 127.0.0.1 --port 5180 --strictPort
@@ -27,7 +27,7 @@ npm test
 npm run build
 ```
 
-La compilación se genera en `Software/dist`. Dependencias, artefactos, cachés y variables de entorno locales están excluidos de Git.
+`npm run build` comprueba los tipos de `shared` y `web` y genera el sitio en `Software/dist`. Esa ruta no debe cambiar sin ajustar antes la configuración de Cloudflare Pages, que está en su panel. Dependencias, artefactos, cachés y variables de entorno locales están excluidos de Git.
 
 ## Ejecutar en Docker
 
@@ -38,15 +38,21 @@ docker compose up --build -d
 docker compose ps
 ```
 
-Abrir [el prototipo local](http://127.0.0.1:8080). La comprobación de salud está en `/health`. Nginx permite recargar directamente rutas como `/cotizacion` o `/producto/gundam-rg-rx-78-2-v2`.
+Inicia tres servicios: el sitio con Nginx, la API y PostgreSQL. Abrir [el prototipo local](http://127.0.0.1:8080). El sitio todavía usa los datos de ejemplo del navegador; la API se puede probar en [`/api/v1/stores`](http://127.0.0.1:8080/api/v1/stores). Su base empieza vacía y los datos de ejemplo se cargan con:
 
-El puerto se puede cambiar con la variable `FRONTEND_PORT`. Para detener el servicio:
+```powershell
+docker compose exec api node db/src/cli.ts seed
+```
+
+La comprobación de salud del sitio está en `/health` y la de la API, en `/api/v1/health`. Las imágenes se definen en `web/Dockerfile` y `api/Dockerfile`, y se construyen con `Software` como contexto, porque comparten paquetes. Nginx permite recargar directamente rutas como `/cotizacion` o `/producto/gundam-rg-rx-78-2-v2`.
+
+El puerto se puede cambiar con la variable `FRONTEND_PORT`. Para detener los servicios:
 
 ```powershell
 docker compose down
 ```
 
-La versión Docker usa el almacenamiento del navegador, no un volumen de datos. Cambiar de puerto cambia el origen web y, por tanto, la lista local guardada.
+La lista de cotización se guarda en el navegador y la base, en un volumen que se conserva al detener los servicios. Cambiar de puerto cambia el origen web y, por tanto, la lista local guardada.
 
 ## Funciones implementadas
 
@@ -59,20 +65,26 @@ La versión Docker usa el almacenamiento del navegador, no un volumen de datos. 
 
 ## Límites de esta versión
 
-No hay API, PostgreSQL, autenticación real ni recolección automática ejecutándose. La administración se habilita con «Entrar a la demostración» y no representa una barrera de seguridad. Las URLs de ofertas llevan a la portada de cada tienda y no a una oferta comercial real. No hay pagos, reservas ni cálculo de despacho.
+El sitio trabaja solo con los datos de ejemplo del navegador. La API ya funciona sobre PostgreSQL, pero por ahora entrega únicamente el directorio de tiendas. No hay autenticación real ni recolección automática. La administración se habilita con «Entrar a la demostración» y no representa una barrera de seguridad. Las URLs de ofertas llevan a la portada de cada tienda y no a una oferta comercial real. No hay pagos, reservas ni cálculo de despacho.
 
 ## Organización y colaboración
 
 - `Documentacion`: documentación técnica del proyecto.
-- `Software`: código, datos de ejemplo, pruebas y contenedores.
+- `Software`: raíz de npm workspaces, con `compose.yaml` y un único `package-lock.json`.
+  - `Software/web`: frontend React, sus pruebas y su configuración de Vite, TypeScript y Nginx.
+  - `Software/shared`: tipos, reglas de dominio, validación y datos de ejemplo, sin React ni navegador. Véase [cómo se consume](Arquitectura.md#paquetes).
+  - `Software/api`: API en NestJS y sus pruebas. Véase [cómo usarla y ampliarla](Api.md).
+  - `Software/db`: migraciones SQL, carga de los datos de ejemplo y sus pruebas. Véase [cómo usarla](Base-de-datos.md).
 - `Entregas`: material académico local, excluido de Git.
-- `.github/workflows/checks.yml`: pruebas, compilación, validación de Compose y construcción de imagen en cada pull request y actualización de `main`.
+- `.github/workflows/checks.yml`: pruebas del frontend, la API y la base de datos, compilación y arranque de los tres servicios con Docker Compose en cada pull request y actualización de `main`.
 
 Se adopta GitHub Flow: ramas breves `feat/...`, `fix/...` o `docs/...`, pull request y revisión de otro integrante antes de integrar a `main`. Los títulos de commit siguen la plantilla existente: `<tipo>: <asunto>`, máximo 50 caracteres; el cuerpo explica qué cambió y por qué. La protección de `main` y las revisiones requeridas deben configurarse en el remoto cuando comience la colaboración.
 
 ## Referencias internas
 
 - [Arquitectura y modelo previsto](Arquitectura.md).
+- [API: uso, estructura y errores](Api.md).
+- [Base de datos: comandos, tablas y migraciones](Base-de-datos.md).
 - [Reglas, diseño y validación](Diseno-y-validacion.md).
 - [Auditoría técnica de interfaz del 6 de noviembre de 2026](Auditoria-interfaz-2026-11-06.md).
 - [Colores, tokens y contraste del 7 de noviembre de 2026](Color-y-contraste-2026-11-07.md).
