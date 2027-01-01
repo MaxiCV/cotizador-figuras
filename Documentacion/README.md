@@ -76,7 +76,7 @@ El sitio trabaja solo con los datos de ejemplo del navegador. La API ya funciona
   - `Software/api`: API en NestJS y sus pruebas. Véase [cómo usarla y ampliarla](Api.md).
   - `Software/db`: migraciones SQL, carga de los datos de ejemplo y sus pruebas. Véase [cómo usarla](Base-de-datos.md).
 - `Entregas`: material académico local, excluido de Git.
-- `.github/workflows/checks.yml`: pruebas del frontend, la API y la base de datos, compilación y arranque de los tres servicios con Docker Compose en cada pull request y actualización de `main`.
+- `.github/workflows/checks.yml`: pruebas del frontend, la API y la base de datos, compilación, arranque de los tres servicios con Docker Compose y entrada por el túnel de producción en cada pull request y actualización de `main`.
 
 Se adopta GitHub Flow: ramas breves `feat/...`, `fix/...` o `docs/...`, pull request y revisión de otro integrante antes de integrar a `main`. Los títulos de commit siguen la plantilla existente: `<tipo>: <asunto>`, máximo 50 caracteres; el cuerpo explica qué cambió y por qué. La protección de `main` y las revisiones requeridas deben configurarse en el remoto cuando comience la colaboración.
 
@@ -85,6 +85,7 @@ Se adopta GitHub Flow: ramas breves `feat/...`, `fix/...` o `docs/...`, pull req
 - [Arquitectura y modelo previsto](Arquitectura.md).
 - [API: uso, estructura y errores](Api.md).
 - [Base de datos: comandos, tablas y migraciones](Base-de-datos.md).
+- [Despliegue en un servidor con un túnel de Cloudflare](Despliegue.md).
 - [Reglas, diseño y validación](Diseno-y-validacion.md).
 - [Auditoría técnica de interfaz del 6 de noviembre de 2026](Auditoria-interfaz-2026-11-06.md).
 - [Colores, tokens y contraste del 7 de noviembre de 2026](Color-y-contraste-2026-11-07.md).
