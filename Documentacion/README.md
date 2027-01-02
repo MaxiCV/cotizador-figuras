@@ -65,7 +65,7 @@ La lista de cotización se guarda en el navegador y la base, en un volumen que s
 
 ## Límites de esta versión
 
-El sitio trabaja solo con los datos de ejemplo del navegador. La API ya funciona sobre PostgreSQL, pero por ahora entrega únicamente el directorio de tiendas. No hay autenticación real ni recolección automática. La administración se habilita con «Entrar a la demostración» y no representa una barrera de seguridad. Las URLs de ofertas llevan a la portada de cada tienda y no a una oferta comercial real. No hay pagos, reservas ni cálculo de despacho.
+El sitio trabaja solo con los datos de ejemplo del navegador. La API ya funciona sobre PostgreSQL, pero por ahora entrega únicamente el directorio de tiendas. El [recolector](Recolector.md) ya lee una tienda, pero solo muestra lo que encontró: no guarda nada ni se ejecuta por su cuenta. No hay autenticación real. La administración se habilita con «Entrar a la demostración» y no representa una barrera de seguridad. Las URLs de ofertas llevan a la portada de cada tienda y no a una oferta comercial real. No hay pagos, reservas ni cálculo de despacho.
 
 ## Organización y colaboración
 
@@ -74,9 +74,10 @@ El sitio trabaja solo con los datos de ejemplo del navegador. La API ya funciona
   - `Software/web`: frontend React, sus pruebas y su configuración de Vite, TypeScript y Nginx.
   - `Software/shared`: tipos, reglas de dominio, validación y datos de ejemplo, sin React ni navegador. Véase [cómo se consume](Arquitectura.md#paquetes).
   - `Software/api`: API en NestJS y sus pruebas. Véase [cómo usarla y ampliarla](Api.md).
+  - `Software/collector`: recolector de precios de las tiendas, con sus pruebas. Véase [cómo usarlo y agregar una tienda](Recolector.md).
   - `Software/db`: migraciones SQL, carga de los datos de ejemplo y sus pruebas. Véase [cómo usarla](Base-de-datos.md).
 - `Entregas`: material académico local, excluido de Git.
-- `.github/workflows/checks.yml`: pruebas del frontend, la API y la base de datos, compilación y arranque de los tres servicios con Docker Compose en cada pull request y actualización de `main`.
+- `.github/workflows/checks.yml`: pruebas del frontend, la API, el recolector y la base de datos, compilación y arranque de los tres servicios con Docker Compose en cada pull request y actualización de `main`.
 
 Se adopta GitHub Flow: ramas breves `feat/...`, `fix/...` o `docs/...`, pull request y revisión de otro integrante antes de integrar a `main`. Los títulos de commit siguen la plantilla existente: `<tipo>: <asunto>`, máximo 50 caracteres; el cuerpo explica qué cambió y por qué. La protección de `main` y las revisiones requeridas deben configurarse en el remoto cuando comience la colaboración.
 
@@ -84,6 +85,7 @@ Se adopta GitHub Flow: ramas breves `feat/...`, `fix/...` o `docs/...`, pull req
 
 - [Arquitectura y modelo previsto](Arquitectura.md).
 - [API: uso, estructura y errores](Api.md).
+- [Recolector: uso, límites y cómo agregar una tienda](Recolector.md).
 - [Base de datos: comandos, tablas y migraciones](Base-de-datos.md).
 - [Reglas, diseño y validación](Diseno-y-validacion.md).
 - [Auditoría técnica de interfaz del 6 de noviembre de 2026](Auditoria-interfaz-2026-11-06.md).
