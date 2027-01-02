@@ -52,6 +52,17 @@ El detalle de cada columna está comentado en la migración. Estas son las decis
 
 Las cuentas y sesiones del operador se agregarán en otra migración, junto con la autenticación.
 
+## Cambios que pide el recolector
+
+Forman parte del [contrato de la ingesta](Arquitectura.md#registrar-una-recolección) y todavía no están en el esquema. Se agregarán en una migración junto con ella.
+
+| Tabla | Columnas | Para qué |
+| --- | --- | --- |
+| `products` | `ean`, que no se repite, y `number` | Asociar una publicación sin dudas. |
+| `offers` | `match_method` y `match_reason` | Mostrar quién asoció la oferta y por qué. Una restricción impedirá confirmar una oferta con `ai`. |
+| `price_observations` | `availability` | Historial de disponibilidad. Las observaciones existentes quedan en `unknown`. |
+| `sources` | `route`, `route_updated_at` y `route_updated_by` | Repetir cada día las páginas encontradas al explorar. |
+
 ## Errores que debe traducir la API
 
 PostgreSQL informa el nombre de la restricción que rechazó un cambio. Estas corresponden a errores del contrato de la API:
