@@ -39,6 +39,21 @@ jobs:
       - run: npm run db:up
       - run: npm run test:db
       - run: npm run test:api
+  collector:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Software
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: Software/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck -w collector
+      - run: npm run test -w collector
   # Los servicios juntos, como los inicia cualquiera con Docker.
   compose:
     runs-on: ubuntu-latest

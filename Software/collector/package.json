@@ -1,0 +1,25 @@
+{
+  "name": "@cotizador/collector",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Recolector: lee en las tiendas precios, códigos de barras y stock por sucursal.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "collect": "node src/main.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@cotizador/shared": "*",
+    "css-select": "^7.0.0",
+    "htmlparser2": "^12.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  }
+}

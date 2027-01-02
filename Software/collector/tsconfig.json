@@ -1,0 +1,5 @@
+{
+  // Mismas condiciones que shared: Node.js ejecuta estos archivos sin compilarlos.
+  "extends": "../shared/tsconfig.json",
+  "include": ["src", "test"]
+}
