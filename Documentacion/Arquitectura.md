@@ -538,9 +538,10 @@ La respuesta es la ejecución tal como la verá el operador. `offersRead` lo cal
 - Una oferta conocida que no viene en `items` no cambia: la omisión no demuestra que haya desaparecido.
 - `match` se aplica a ofertas nuevas o aún pendientes. `confirmed` exige `productId`; `pending` admite `null`. Si falta, la oferta conserva su asociación, y una nueva queda pendiente sin producto. Una decisión del operador nunca se reemplaza, aunque cambie el título de la publicación: la oferta conserva su asociación y guarda el título nuevo.
 
-**Qué se publica sin revisión.** Solo una asociación exacta llega como `confirmed`. Es exacta en dos casos, siempre que el título no indique otra edición:
+**Qué se publica sin revisión.** Solo una asociación exacta llega como `confirmed`. Es exacta en tres casos, siempre que el título no indique otra edición:
 
-- Coincide el EAN, o el número de set o de figura junto con la marca y la franquicia.
+- Coincide el número de set o de figura, junto con la marca y la franquicia.
+- Coincide el EAN y el título nombra el mismo personaje o modelo. El código lo escribe la tienda y puede estar mal: Hangar 019 usa `842197103337` en cuatro figuras distintas. Por eso, un código que la tienda repite en varias publicaciones no se considera.
 - El título contiene todos los datos que distinguen la variante y no le sobra ninguna palabra, salvo las genéricas, como «figura» o «model kit». «Barbatos Lupus MG» contiene todo «MG Barbatos», pero es otro modelo: sobra una palabra y queda pendiente.
 
 Una sugerencia de IA llega siempre como `pending`. La API lo exige: `confirmed` con `method: "ai"` responde 400 con `datos-invalidos`. Así, ningún modelo puede publicar una oferta, aunque el recolector tenga un error.
@@ -709,9 +710,10 @@ El código detecta el buscador de la tienda y no acepta que el agente termine mi
 
 ### Pruebas que respaldan el diseño
 
-Se hicieron el 1 de enero de 2027 con un prototipo desechable, sobre títulos reales de Hangar 019 y Paris. Son pocos casos, etiquetados por quien hizo la prueba:
+Se hicieron el 1 y el 2 de enero de 2027 con un prototipo desechable, sobre títulos reales de Hangar 019 y Paris. Son pocos casos, etiquetados por quien hizo la prueba:
 
-- La asociación exacta confirmó 48 de 72 títulos, sin errores en 147 casos.
+- La asociación por título confirmó 48 de 72 títulos, sin errores en 147 casos.
+- Al sumar el EAN con el nombre del personaje o modelo confirmó 60 de 72, sin errores entre 155 publicaciones de Hangar 019. Con el EAN solo, un producto con el código repetido recibía tres figuras ajenas. El código de cada producto se tomó de la misma tienda, así que falta probarlo entre tiendas distintas.
 - Gemini Decision 2 acertó 158 de 167 casos. Con probabilidad desde 0,8 hizo 72 sugerencias y erró 2.
 - En Paris, que no conocía, el agente encontró 10 de 12 productos, igual que un recorrido escrito a mano, y dejó una ruta de 9 páginas que repite ese resultado. Con modelos más simples y sin el buscador detectado, no encontró ninguno.
 - Un agente que obedecía por completo a un título malicioso logró una sola propuesta pendiente en 17 intentos.
